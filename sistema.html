@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistema Completo - Estoque + Vendas + Faturas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --text-light: #475569; --border: #e2e8f0; --primary: #3b82f6; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --purple: #8b5cf6; }
+        body.dark { --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --text-light: #cbd5e1; --border: #334155; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; padding: 20px; transition: all 0.2s; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+        .tabs { display: flex; gap: 12px; border-bottom: 2px solid var(--border); padding-bottom: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .tab-btn { background: none; border: none; padding: 8px 20px; font-size: 1rem; font-weight: 600; cursor: pointer; border-radius: 40px; transition: 0.2s; color: var(--text-light); }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .dashboard-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 16px; margin-bottom: 24px; }
+        .card { background: var(--card); border-radius: 20px; padding: 16px; border: 1px solid var(--border); }
+        .card .value { font-size: 1.8rem; font-weight: 700; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 16px; margin-bottom: 16px; }
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+        .input-group input, select { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+        button { padding: 8px 20px; border-radius: 40px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-secondary { background: var(--border); color: var(--text); }
+        .btn-purple { background: var(--purple); color: white; }
+        .table-wrapper { overflow-x: auto; background: var(--card); border-radius: 20px; border: 1px solid var(--border); margin-top: 16px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: var(--bg); }
+        .produto-venda-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid var(--border); }
+        .cart-total { text-align: right; font-size: 1.4rem; font-weight: bold; margin-top: 16px; }
+        .status-badge { display: inline-block; padding: 2px 10px; border-radius: 40px; font-size: 0.75rem; }
+        .status-low { background: #fee2e2; color: #b91c1c; }
+        .status-normal { background: #dcfce7; color: #15803d; }
+        body.dark .status-low { background: #7f1a1a; color: #fecaca; }
+        body.dark .status-normal { background: #14532d; color: #bbf7d0; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: var(--card); padding: 12px 20px; border-radius: 40px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 1000; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+        .faturamento-filtros { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+        .chart-bar { background: var(--primary); height: 30px; border-radius: 8px; margin: 4px 0; transition: width 0.3s; }
+        .barcode-reader { background: var(--card); border-radius: 40px; border: 1px solid var(--border); padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px; }
+        .barcode-reader input { border: none; background: transparent; padding: 8px; font-size: 1rem; width: 200px; outline: none; }
+        @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } .cart-item, .produto-venda-item { flex-direction: column; align-items: flex-start; gap: 8px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-store"></i> Sistema Híbrido | Estoque + Vendas + Faturas</h1>
+        <div>
+            <div class="barcode-reader">
+                <i class="fas fa-qrcode"></i>
+                <input type="text" id="barcodeInput" placeholder="Código de barras" autocomplete="off">
+                <button id="barcodeBtn" class="btn-secondary">Buscar</button>
+            </div>
+            <button id="themeToggle" class="btn-secondary"><i class="fas fa-moon"></i> Tema</button>
+            <button id="exportBtn" class="btn-secondary"><i class="fas fa-download"></i> Backup</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="estoque">📦 Estoque</button>
+        <button class="tab-btn" data-tab="vendas">🛒 Vendas (PDV)</button>
+        <button class="tab-btn" data-tab="faturamento">💰 Faturamento</button>
+        <button class="tab-btn" data-tab="historico">📜 Histórico</button>
+        <button class="tab-btn" data-tab="dashboard">📊 Dashboard</button>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div id="tab-estoque" class="tab-content active">
+        <div class="dashboard-cards">
+            <div class="card"><h3>Total Produtos</h3><div class="value" id="totalProdutos">0</div></div>
+            <div class="card"><h3>Estoque Baixo</h3><div class="value" id="totalBaixo">0</div></div>
+            <div class="card"><h3>Valor em Estoque</h3><div class="value" id="valorEstoque">0 Kz</div></div>
+        </div>
+        <div style="display:flex; gap:12px; margin-bottom:16px;">
+            <input type="text" id="searchProduto" placeholder="Buscar produto..." style="flex:2; padding:10px; border-radius:40px; border:1px solid var(--border); background:var(--card);">
+            <select id="filtroEstoque" style="padding:10px; border-radius:40px;"><option value="all">Todos</option><option value="low">Estoque baixo</option></select>
+        </div>
+        <div class="card" style="margin-bottom:20px;">
+            <h3 id="formTitle">➕ NOVO PRODUTO</h3>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-grid">
+                    <div class="input-group"><label>Nome *</label><input type="text" id="nome" required placeholder="Ex: Camiseta"></div>
+                    <div class="input-group"><label>Código Barras</label><input type="text" id="codigoBarra" placeholder="Digite ou escaneie"></div>
+                    <div class="input-group"><label>Código interno</label><input type="text" id="codigo" placeholder="Ex: 001"></div>
+                    <div class="input-group"><label>Quantidade</label><input type="number" id="quantidade" min="0" value="0"></div>
+                    <div class="input-group"><label>Preço Venda</label><input type="number" id="preco" min="0" value="0"></div>
+                    <div class="input-group"><label>Custo</label><input type="number" id="custo" min="0" value="0"></div>
+                    <div class="input-group"><label>Estoque Mínimo</label><input type="number" id="estoqueMinimo" min="0" value="5"></div>
+                </div>
+                <div style="display:flex; gap:12px; justify-content:flex-end;">
+                    <button type="submit" class="btn-primary">💾 SALVAR</button>
+                    <button type="button" id="cancelForm" class="btn-secondary">CANCELAR</button>
+                </div>
+            </form>
+        </div>
+        <div class="table-wrapper"><table><thead><tr><th>Cód Barras</th><th>Código</th><th>Nome</th><th>Qtd</th><th>Preço</th><th>Custo</th><th>Lucro Unit.</th><th>Status</th><th>Ações</th></tr></thead><tbody id="estoqueTableBody"></tbody></table></div>
+    </div>
+
+    <!-- VENDAS -->
+    <div id="tab-vendas" class="tab-content">
+        <div style="display:grid; grid-template-columns: 1fr 350px; gap:20px;">
+            <div><h3>📦 Produtos</h3><input type="text" id="buscaVenda" placeholder="Buscar..." style="width:100%; padding:10px; margin:12px 0; border-radius:40px;"><div id="listaProdutosVenda" style="max-height:450px; overflow-y:auto; background:var(--card); border-radius:20px;"></div></div>
+            <div style="background:var(--card); border-radius:20px; padding:16px;"><h3>🛒 Carrinho</h3><div id="carrinhoItens" style="min-height:150px; max-height:350px; overflow-y:auto;"></div><div class="cart-total">Total: <span id="totalCarrinho">0 Kz</span></div><button id="finalizarVendaBtn" class="btn-success" style="width:100%; margin-top:12px;">✅ FINALIZAR</button><button id="limparCarrinhoBtn" class="btn-secondary" style="width:100%; margin-top:8px;">🗑️ LIMPAR</button></div>
+        </div>
+    </div>
+
+    <!-- FATURAMENTO -->
+    <div id="tab-faturamento" class="tab-content">
+        <div class="dashboard-cards">
+            <div class="card"><h3>💰 Faturamento Total</h3><div class="value" id="fatTotalGeral">0 Kz</div></div>
+            <div class="card"><h3>📈 Lucro Total</h3><div class="value" id="lucroTotalGeral">0 Kz</div></div>
+            <div class="card"><h3>📊 Margem Média</h3><div class="value" id="margemMedia">0%</div></div>
+            <div class="card"><h3>🏆 Ticket Médio</h3><div class="value" id="ticketMedioFat">0 Kz</div></div>
+        </div>
+        <div class="card"><h3>📅 Filtro</h3><div class="faturamento-filtros"><button onclick="filtrarFaturamento('hoje')" class="btn-secondary">Hoje</button><button onclick="filtrarFaturamento('semana')" class="btn-secondary">Semana</button><button onclick="filtrarFaturamento('mes')" class="btn-secondary">Mês</button><button onclick="filtrarFaturamento('ano')" class="btn-secondary">Ano</button><button onclick="filtrarFaturamento('todos')" class="btn-primary">Todos</button></div><div style="display:flex; gap:12px; margin-top:12px;"><input type="date" id="dataInicio"><input type="date" id="dataFim"><button onclick="filtrarFaturamento('custom')" class="btn-purple">Aplicar</button></div></div>
+        <div class="card"><h3>📊 Período</h3><div id="faturamentoPeriodo" style="font-size:2rem;font-weight:700;">0 Kz</div><div id="lucroPeriodo">Lucro: 0 Kz</div><div id="vendasPeriodo">Vendas: 0</div></div>
+        <div class="card"><h3>📋 Detalhes</h3><div class="table-wrapper"><table><thead><tr><th>Data</th><th>Total</th><th>Lucro</th><th>Itens</th><th>Fatura</th></tr></thead><tbody id="faturamentoTableBody"></tbody></table></div></div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div id="tab-historico" class="tab-content"><div class="table-wrapper"><tr><thead><tr><th>Data</th><th>Total</th><th>Lucro</th><th>Itens</th><th>Fatura</th></tr></thead><tbody id="historicoTableBody"></tbody></table></div></div>
+
+    <!-- DASHBOARD -->
+    <div id="tab-dashboard" class="tab-content">
+        <div class="dashboard-cards">
+            <div class="card"><h3>Faturamento Total</h3><div class="value" id="faturamentoTotal">0 Kz</div></div>
+            <div class="card"><h3>Lucro Total</h3><div class="value" id="lucroTotal">0 Kz</div></div>
+            <div class="card"><h3>Vendas Hoje</h3><div class="value" id="vendasHoje">0</div></div>
+            <div class="card"><h3>Ticket Médio</h3><div class="value" id="ticketMedio">0 Kz</div></div>
+        </div>
+        <div class="card"><h3>🏆 Mais Vendidos</h3><div id="maisVendidos"></div></div>
+        <div class="card"><h3>📈 Faturamento Mensal</h3><div id="graficoMensal"></div></div>
+    </div>
+</div>
+
+<script>
+let produtos = [], vendas = [], carrinho = [], filtroFatAtual = 'todos';
+const configLoja = { nome: "Minha Loja", nif: "123456789", telefone: "+244 923 456 789", email: "contato@minhaloja.ao", endereco: "Luanda, Angola" };
+function formatMoney(v) { return new Intl.NumberFormat('pt-AO', { style: 'currency', currency: 'AOA' }).format(v); }
+function showToast(msg) { let t=document.createElement('div'); t.className='toast'; t.innerHTML=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+function save() { localStorage.setItem('prod_full', JSON.stringify(produtos)); localStorage.setItem('vendas_full', JSON.stringify(vendas)); }
+function load() { let p = localStorage.getItem('prod_full'), v = localStorage.getItem('vendas_full'); if(p) produtos = JSON.parse(p); if(v) vendas = JSON.parse(v); if(produtos.length===0) produtos = [{ id:1, nome:"Camiseta", codigo:"001", codigoBarra:"7891234567890", quantidade:10, preco:3500, custo:2000, estoqueMinimo:3 },{ id:2, nome:"Calça", codigo:"002", codigoBarra:"7891234567891", quantidade:5, preco:8500, custo:5500, estoqueMinimo:2 },{ id:3, nome:"Tênis", codigo:"003", codigoBarra:"7891234567892", quantidade:3, preco:12500, custo:8000, estoqueMinimo:2 }]; save(); }
+
+function calcularLucroVenda(v) { let l=0; for(let i of v.itens) { let p = produtos.find(px=>px.id===i.id); if(p) l += (i.preco - p.custo)*i.quantidade; } return l; }
+
+function gerarFatura(id) { let v = vendas.find(v=>v.id===id); if(!v) return; let data = new Date(v.data); let num = v.id.toString().slice(-8); let html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Fatura ${num}</title><style>body{font-family:Arial;padding:40px;max-width:800px;margin:0 auto;} .header{text-align:center;border-bottom:2px solid #3b82f6;} table{width:100%;border-collapse:collapse;} th,td{padding:10px;border-bottom:1px solid #ddd;} .total{text-align:right;font-size:18px;font-weight:bold;margin-top:20px;}</style></head><body><div class="header"><h1>${configLoja.nome}</h1><p>NIF: ${configLoja.nif} | Tel: ${configLoja.telefone}</p></div><h3>FATURA Nº: ${num}</h3><p>Data: ${data.toLocaleString()}</p><table><thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Subtotal</th></tr></thead><tbody>${v.itens.map(i=>`<tr><td>${i.nome}</td><td>${i.quantidade}</td><td>${formatMoney(i.preco)}</td><td>${formatMoney(i.preco*i.quantidade)}</td></tr>`).join('')}</tbody></table><div class="total">TOTAL: ${formatMoney(v.total)}</div></body></html>`; let win = window.open(); win.document.write(html); win.document.close(); win.print(); }
+
+function renderEstoque() { let s = document.getElementById('searchProduto')?.value.toLowerCase()||'', f = document.getElementById('filtroEstoque')?.value||'all'; let filtered = produtos.filter(p=>p.nome.toLowerCase().includes(s)||p.codigo?.toLowerCase().includes(s)||p.codigoBarra?.includes(s)); if(f==='low') filtered = filtered.filter(p=>p.quantidade<=p.estoqueMinimo); let tbody = document.getElementById('estoqueTableBody'); if(filtered.length===0) { tbody.innerHTML='<tr><td colspan="9">Nenhum produto</td></tr>'; return; } tbody.innerHTML = filtered.map(p=>`<tr><td>${p.codigoBarra||'-'}</td><td>${p.codigo||'-'}</td><td>${p.nome}</td><td>${p.quantidade}</td><td>${formatMoney(p.preco)}</td><td>${formatMoney(p.custo||0)}</td><td>${formatMoney(p.preco-(p.custo||0))}</td><td><span class="status-badge ${p.quantidade<=p.estoqueMinimo?'status-low':'status-normal'}">${p.quantidade<=p.estoqueMinimo?'⚠️ Baixo':'✅ Normal'}</span></td><td><button onclick="editarProduto(${p.id})">✏️</button> <button onclick="excluirProdutoHandler(${p.id})" class="btn-danger">🗑️</button></td></tr>`).join(''); document.getElementById('totalProdutos').innerText = produtos.length; document.getElementById('totalBaixo').innerText = produtos.filter(p=>p.quantidade<=p.estoqueMinimo).length; document.getElementById('valorEstoque').innerText = formatMoney(produtos.reduce((a,p)=>a+(p.quantidade*p.preco),0)); }
+function renderProdutosVenda() { let b = document.getElementById('buscaVenda')?.value.toLowerCase()||''; let filtered = produtos.filter(p=>p.quantidade>0 && (p.nome.toLowerCase().includes(b)||p.codigo?.toLowerCase().includes(b)||p.codigoBarra?.toLowerCase().includes(b))); let c = document.getElementById('listaProdutosVenda'); if(filtered.length===0) { c.innerHTML='<div style="padding:20px">Nenhum produto</div>'; return; } c.innerHTML = filtered.map(p=>`<div class="produto-venda-item"><div><strong>${p.nome}</strong><br><small>${formatMoney(p.preco)} | Estoque: ${p.quantidade}</small></div><button class="btn-primary" onclick="adicionarAoCarrinho(${p.id})">+ Adicionar</button></div>`).join(''); }
+function renderCarrinho() { let c = document.getElementById('carrinhoItens'); if(carrinho.length===0) { c.innerHTML='<div style="padding:20px">Carrinho vazio</div>'; document.getElementById('totalCarrinho').innerText = formatMoney(0); return; } c.innerHTML = carrinho.map((item,idx)=>`<div class="cart-item"><div><strong>${item.nome}</strong><br><small>${formatMoney(item.preco)} x ${item.quantidade}</small></div><div>${formatMoney(item.preco*item.quantidade)}</div><div><button onclick="alterarQtd(${idx},-1)">-</button> <span>${item.quantidade}</span> <button onclick="alterarQtd(${idx},1)">+</button> <button onclick="removerItem(${idx})" class="btn-danger">🗑️</button></div></div>`).join(''); let t = carrinho.reduce((a,i)=>a+(i.preco*i.quantidade),0); document.getElementById('totalCarrinho').innerText = formatMoney(t); }
+function adicionarAoCarrinho(id) { let p = produtos.find(p=>p.id===id); if(!p||p.quantidade<=0){ showToast('Sem estoque'); return; } let e = carrinho.find(i=>i.id===id); if(e){ if(e.quantidade+1>p.quantidade){ showToast('Estoque insuficiente'); return; } e.quantidade++; } else { carrinho.push({id:p.id, nome:p.nome, preco:p.preco, quantidade:1}); } renderCarrinho(); }
+function alterarQtd(idx, delta) { let item = carrinho[idx]; let p = produtos.find(px=>px.id===item.id); let nova = item.quantidade+delta; if(nova<1) carrinho.splice(idx,1); else if(nova>p.quantidade){ showToast('Estoque insuficiente'); return; } else item.quantidade = nova; renderCarrinho(); }
+function removerItem(idx) { carrinho.splice(idx,1); renderCarrinho(); }
+function finalizarVenda() { if(!carrinho.length){ showToast('Carrinho vazio'); return; } for(let i of carrinho){ let p = produtos.find(px=>px.id===i.id); if(!p||p.quantidade<i.quantidade){ showToast(`Estoque insuficiente para ${i.nome}`); return; } } for(let i of carrinho){ let p = produtos.find(px=>px.id===i.id); p.quantidade -= i.quantidade; } let total = carrinho.reduce((a,i)=>a+(i.preco*i.quantidade),0); let venda = { id:Date.now(), data:new Date().toISOString(), itens:JSON.parse(JSON.stringify(carrinho)), total:total }; vendas.push(venda); save(); carrinho = []; renderEstoque(); renderProdutosVenda(); renderCarrinho(); renderHistorico(); renderDashboard(); renderFaturamento(); showToast(`✅ Venda finalizada! Total: ${formatMoney(total)}`); }
+function renderHistorico() { let t = document.getElementById('historicoTableBody'); if(!vendas.length){ t.innerHTML='<tr><td colspan="5">Nenhuma venda</td></tr>'; return; } t.innerHTML = [...vendas].reverse().map(v=>`<tr><td>${new Date(v.data).toLocaleString()}</td><td>${formatMoney(v.total)}</td><td>${formatMoney(calcularLucroVenda(v))}</td><td>${v.itens.map(i=>`${i.nome} x${i.quantidade}`).join(', ')}</td><td><button onclick="gerarFatura(${v.id})" class="btn-purple">🖨️ Fatura</button></td></tr>`).join(''); }
+function filtrarFaturamento(tipo) { filtroFatAtual = tipo; let hoje = new Date(), inicio, fim; if(tipo==='hoje'){ inicio=new Date(hoje.setHours(0,0,0,0)); fim=new Date(hoje.setHours(23,59,59,999)); }else if(tipo==='semana'){ let d=hoje.getDay(); inicio=new Date(hoje); inicio.setDate(hoje.getDate()-d); inicio.setHours(0,0,0,0); fim=new Date(hoje); fim.setDate(hoje.getDate()+(6-d)); fim.setHours(23,59,59,999); }else if(tipo==='mes'){ inicio=new Date(hoje.getFullYear(), hoje.getMonth(), 1); fim=new Date(hoje.getFullYear(), hoje.getMonth()+1,0,23,59,59,999); }else if(tipo==='ano'){ inicio=new Date(hoje.getFullYear(),0,1); fim=new Date(hoje.getFullYear(),11,31,23,59,59,999); }else if(tipo==='custom'){ inicio=new Date(document.getElementById('dataInicio').value); fim=new Date(document.getElementById('dataFim').value); fim.setHours(23,59,59,999); }else{ inicio=new Date(0); fim=new Date(); } let filtradas = vendas.filter(v=>new Date(v.data)>=inicio && new Date(v.data)<=fim); let fat = filtradas.reduce((a,v)=>a+v.total,0); let lucro = filtradas.reduce((a,v)=>a+calcularLucroVenda(v),0); document.getElementById('faturamentoPeriodo').innerHTML = formatMoney(fat); document.getElementById('lucroPeriodo').innerHTML = `💰 Lucro: ${formatMoney(lucro)}`; document.getElementById('vendasPeriodo').innerHTML = `📦 Vendas: ${filtradas.length}`; let tb = document.getElementById('faturamentoTableBody'); if(!filtradas.length){ tb.innerHTML='<tr><td colspan="5">Nenhuma venda</td></tr>'; return; } tb.innerHTML = filtradas.slice().reverse().map(v=>`<tr><td>${new Date(v.data).toLocaleString()}</td><td>${formatMoney(v.total)}</td><td>${formatMoney(calcularLucroVenda(v))}</td><td>${v.itens.map(i=>`${i.nome} x${i.quantidade}`).join(', ')}</td><td><button onclick="gerarFatura(${v.id})" class="btn-purple">🖨️</button></td></tr>`).join(''); }
+function renderFaturamento() { let fat = vendas.reduce((a,v)=>a+v.total,0), lucro = vendas.reduce((a,v)=>a+calcularLucroVenda(v),0), margem = fat>0?(lucro/fat)*100:0, ticket = vendas.length>0?fat/vendas.length:0; document.getElementById('fatTotalGeral').innerText = formatMoney(fat); document.getElementById('lucroTotalGeral').innerText = formatMoney(lucro); document.getElementById('margemMedia').innerText = margem.toFixed(1)+'%'; document.getElementById('ticketMedioFat').innerText = formatMoney(ticket); filtrarFaturamento(filtroFatAtual); }
+function renderDashboard() { let fat = vendas.reduce((a,v)=>a+v.total,0), lucro = vendas.reduce((a,v)=>a+calcularLucroVenda(v),0), hoje = new Date().toDateString(), vendasHoje = vendas.filter(v=>new Date(v.data).toDateString()===hoje).length, ticket = vendas.length>0?fat/vendas.length:0; document.getElementById('faturamentoTotal').innerText = formatMoney(fat); document.getElementById('lucroTotal').innerText = formatMoney(lucro); document.getElementById('vendasHoje').innerText = vendasHoje; document.getElementById('ticketMedio').innerText = formatMoney(ticket); let prodVendidos = {}; vendas.forEach(v=>v.itens.forEach(i=>{ prodVendidos[i.nome]=(prodVendidos[i.nome]||0)+i.quantidade; })); let top5 = Object.entries(prodVendidos).sort((a,b)=>b[1]-a[1]).slice(0,5); document.getElementById('maisVendidos').innerHTML = top5.length?top5.map(([n,q])=>`<div>${n}: ${q} vendidos</div>`).join(''):'<div>Nenhuma venda</div>'; let meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; let fatMensal = Array(12).fill(0); vendas.forEach(v=>{ let m = new Date(v.data).getMonth(); fatMensal[m] += v.total; }); let ultimos6 = fatMensal.slice(-6); let maxFat = Math.max(...ultimos6,1); let g = document.getElementById('graficoMensal'); if(g) g.innerHTML = ultimos6.map((val,i)=>`<div style="margin:8px 0;"><div style="display:flex; justify-content:space-between;"><span>${meses.slice(-6)[i]}</span><span>${formatMoney(val)}</span></div><div class="chart-bar" style="width:${(val/maxFat)*100}%; background:var(--primary);"></div></div>`).join(''); }
+
+window.editarProduto = function(id) { let p = produtos.find(p=>p.id===id); if(p){ document.getElementById('productId').value = p.id; document.getElementById('nome').value = p.nome; document.getElementById('codigo').value = p.codigo||''; document.getElementById('codigoBarra').value = p.codigoBarra||''; document.getElementById('quantidade').value = p.quantidade; document.getElementById('preco').value = p.preco; document.getElementById('custo').value = p.custo||0; document.getElementById('estoqueMinimo').value = p.estoqueMinimo; document.getElementById('formTitle').innerHTML = '✏️ EDITAR PRODUTO'; } };
+window.excluirProdutoHandler = function(id) { if(confirm('Excluir?')){ produtos = produtos.filter(p=>p.id!==id); save(); renderEstoque(); renderProdutosVenda(); showToast('Produto excluído'); } };
+document.getElementById('productForm').onsubmit = (e) => { e.preventDefault(); let id = document.getElementById('productId').value; let nome = document.getElementById('nome').value.trim(); let codigo = document.getElementById('codigo').value.trim(); let codigoBarra = document.getElementById('codigoBarra').value.trim(); let quantidade = parseInt(document.getElementById('quantidade').value)||0; let preco = parseFloat(document.getElementById('preco').value)||0; let custo = parseFloat(document.getElementById('custo').value)||0; let estoqueMinimo = parseInt(document.getElementById('estoqueMinimo').value)||0; if(!nome){ showToast('Nome obrigatório'); return; } let dados = { nome, codigo, codigoBarra, quantidade, preco, custo, estoqueMinimo }; if(id){ let idx = produtos.findIndex(p=>p.id==id); if(idx!==-1) produtos[idx] = {...produtos[idx], ...dados}; } else { produtos.push({ id:Date.now(), ...dados }); } save(); document.getElementById('productForm').reset(); document.getElementById('productId').value = ''; document.getElementById('formTitle').innerHTML = '➕ NOVO PRODUTO'; renderEstoque(); renderProdutosVenda(); };
+document.getElementById('cancelForm').onclick = () => { document.getElementById('productForm').reset(); document.getElementById('productId').value = ''; document.getElementById('formTitle').innerHTML = '➕ NOVO PRODUTO'; };
+document.getElementById('finalizarVendaBtn').onclick = finalizarVenda;
+document.getElementById('limparCarrinhoBtn').onclick = () => { carrinho = []; renderCarrinho(); };
+document.getElementById('buscaVenda').oninput = renderProdutosVenda;
+document.getElementById('searchProduto').oninput = renderEstoque;
+document.getElementById('filtroEstoque').onchange = renderEstoque;
+document.getElementById('exportBtn').onclick = () => { let data = { produtos, vendas, configLoja }; let blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'}); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_${new Date().toISOString().slice(0,19)}.json`; a.click(); showToast('Backup exportado'); };
+document.getElementById('themeToggle').onclick = () => { document.body.classList.toggle('dark'); localStorage.setItem('theme', document.body.classList.contains('dark')?'dark':'light'); };
+function switchTab(tab) { document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(btn=>btn.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); if(tab==='vendas'){ renderProdutosVenda(); renderCarrinho(); } if(tab==='historico') renderHistorico(); if(tab==='faturamento') renderFaturamento(); if(tab==='dashboard') renderDashboard(); if(tab==='estoque') renderEstoque(); }
+document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+let scanBuffer = "", scanTimeout = null;
+function processBarcode(code) { let active = document.querySelector('.tab-content.active').id; if(active==='tab-vendas'){ let p = produtos.find(p=>p.codigoBarra===code); if(p&&p.quantidade>0) adicionarAoCarrinho(p.id); else showToast(p?'Sem estoque':'Código não encontrado'); } else if(active==='tab-estoque'){ document.getElementById('searchProduto').value = code; renderEstoque(); } document.getElementById('barcodeInput').value = ''; }
+document.addEventListener('keydown',(e)=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return; if(e.key==='Enter' && scanBuffer.length>0){ e.preventDefault(); processBarcode(scanBuffer); scanBuffer=""; if(scanTimeout) clearTimeout(scanTimeout); return; } if(e.key.length===1 && !e.ctrlKey && !e.altKey){ if(scanTimeout) clearTimeout(scanTimeout); scanBuffer += e.key; scanTimeout = setTimeout(()=>{ if(scanBuffer.length>2) processBarcode(scanBuffer); scanBuffer=""; },50); e.preventDefault(); } });
+document.getElementById('barcodeBtn').onclick = () => { let code = document.getElementById('barcodeInput').value.trim(); if(code) processBarcode(code); else showToast('Digite ou escaneie'); };
+load(); if(localStorage.getItem('theme')==='dark') document.body.classList.add('dark'); renderEstoque(); renderProdutosVenda(); renderCarrinho(); renderHistorico(); renderDashboard(); renderFaturamento();
+</script>
+</body>
+</html>

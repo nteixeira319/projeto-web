@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Angola Pro - Gestão Total</title>
+    <style>
+        :root {
+            --sidebar-bg: #1e1e2d;
+            --accent: #ffb74d;
+            --text-light: #a9abbd;
+            --bg-main: #f4f5f7;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --scanner-focus: #e3f2fd;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-main);
+            margin: 0;
+            display: flex;
+            font-size: 13px;
+            color: #3f4254;
+        }
+
+        /* Menu Lateral */
+        .sidebar {
+            width: 200px;
+            background: var(--sidebar-bg);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding: 15px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            font-size: 0.9rem;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #2b2b40;
+            padding-bottom: 10px;
+        }
+
+        .nav-item {
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            color: var(--text-light);
+            transition: 0.2s;
+        }
+
+        .nav-item:hover,
+        .active {
+            background: #2b2b40;
+            color: var(--accent);
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Área Principal */
+        .main {
+            margin-left: 230px;
+            padding: 20px;
+            width: calc(100% - 250px);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-bottom: 3px solid #ddd;
+        }
+
+        .stat-box h3 {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin: 0;
+            color: #7e8299;
+        }
+
+        .stat-box p {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 5px 0 0 0;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input,
+        select {
+            padding: 10px;
+            border: 1px solid #e1e1e1;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #5e6278;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        #v-scanner {
+            background: var(--scanner-focus);
+            border: 2px solid #3498db;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #f1f1f1;
+            color: #5e6278;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            text-align: center;
+        }
+
+        .btn-add {
+            background: var(--sidebar-bg);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-backup {
+            background: #34495e;
+            color: white;
+            font-size: 0.7rem;
+            margin-top: 5px;
+            width: 100%;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .badge-danger {
+            background: #fff5e1;
+            color: #d9214e;
+            padding: 4px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        @media print {
+
+            .sidebar,
+            .btn,
+            #esconder-na-impressao,
+            #titulo-venda,
+            .nav-item {
+                display: none !important;
+            }
+
+            .main {
+                margin: 0;
+                width: 100%;
+            }
+
+            .card {
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h2>ANGOLA ERP</h2>
+        <div class="nav-item active" onclick="show('dash', this)">📊 Painel Geral</div>
+        <div class="nav-item" onclick="show('estoque', this)">📦 Stock / Registo</div>
+        <div class="nav-item" onclick="show('venda', this)">💵 Faturação</div>
+        <div class="nav-item" onclick="show('hist', this)">📅 Histórico Mensal</div>
+        <div class="nav-item" onclick="show('config', this)">⚙️ Definições</div>
+
+        <div style="margin-top: auto; padding-bottom: 10px;">
+            <hr>
+            <button class="btn btn-backup" onclick="exportarDados()">📥 Exportar Backup</button>
+            <label class="btn btn-backup" style="display: block; cursor: pointer;">
+                📤 Importar Backup
+                <input type="file" id="importFile" style="display: none;" onchange="importarDados(event)">
+            </label>
+        </div>
+    </div>
+
+    <div class="main">
+        <!-- DEFINIÇÕES DA EMPRESA -->
+        <div id="sec-config" class="hidden">
+            <h1>Dados da Empresa</h1>
+            <div class="card form-row">
+                <div><label>Nome da Loja</label><input type="text" id="conf-nome"></div>
+                <div><label>NIF</label><input type="text" id="conf-nif"></div>
+                <div><label>Endereço</label><input type="text" id="conf-end"></div>
+                <div><label>Telefone</label><input type="text" id="conf-tel"></div>
+                <button class="btn btn-add" style="margin-top:18px; background: var(--success);"
+                    onclick="salvarConfig()">Gravar Dados</button>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="sec-dash">
+            <h1>Dashboard</h1>
+            <div class="stat-grid">
+                <div class="stat-box" style="border-color: var(--success)">
+                    <h3>Total Faturado</h3>
+                    <p id="dash-faturamento">0,00 Kz</p>
+                </div>
+                <div class="stat-box" style="border-color: var(--accent)">
+                    <h3>Valor em Stock</h3>
+                    <p id="dash-custo">0,00 Kz</p>
+                </div>
+                <div class="stat-box" style="border-color: var(--danger)">
+                    <h3>Alertas Stock</h3>
+                    <p id="dash-alertas">0</p>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Avisos de Stock Baixo</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Atual</th>
+                            <th>Mínimo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resumo-alerta"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FATURAÇÃO (DUPLA ENTRADA) -->
+        <div id="sec-venda" class="hidden">
+            <h1 id="titulo-venda">Faturação</h1>
+
+            <div id="area-impressao">
+                <!-- Cabeçalho da Fatura -->
+                <div class="card" id="cabecalho-fatura"
+                    style="text-align: center; border-bottom: 1px dashed #ccc; margin-bottom: 10px;">
+                    <h2 id="print-empresa" style="margin:0">---</h2>
+                    <p style="margin:2px 0">NIF: <span id="print-nif">---</span> | Tel: <span id="print-tel">---</span>
+                    </p>
+                    <p style="margin:2px 0" id="print-end">---</p>
+                    <small>Data: <span id="print-data"></span></small>
+                </div>
+
+                <!-- ENTRADA DE PRODUTOS (Misto: Scanner + Manual) -->
+                <div class="card" id="esconder-na-impressao" style="background: #f8f9fa;">
+                    <div class="form-row" style="grid-template-columns: 1.5fr 2fr 0.8fr auto;">
+                        <div>
+                            <label>⚡ SCANNER (USB)</label>
+                            <input type="text" id="v-scanner" placeholder="Bipe aqui..." autofocus>
+                        </div>
+                        <div>
+                            <label>Ou Seleção Manual</label>
+                            <select id="select-venda"></select>
+                        </div>
+                        <div>
+                            <label>Qtd</label>
+                            <input type="number" id="v-qtd" value="1" min="1">
+                        </div>
+                        <div style="padding-top:18px">
+                            <button class="btn btn-add" onclick="adicionarManual()">Adicionar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Qtd</th>
+                                <th>Preço</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="carrinho-venda"></tbody>
+                    </table>
+                    <div style="text-align: right; margin-top: 15px;">
+                        <h2 id="total-fatura">Total: 0,00 Kz</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;" id="botoes-venda">
+                <button class="btn btn-success" style="flex: 2;" onclick="finalizarFatura()">Finalizar e Abater
+                    Stock</button>
+                <button class="btn" style="flex: 1; background: #34495e; color: white;" onclick="window.print()">🖨️
+                    Imprimir</button>
+            </div>
+        </div>
+        <!-- REGISTO / ESTOQUE -->
+        <div id="sec-estoque" class="hidden">
+            <h1>Registo de Stock</h1>
+            <div class="card form-row">
+                <div><label>Nome do Produto *</label><input type="text" id="p-nome"></div>
+                <div><label>Cód. Barras (USB)</label><input type="text" id="p-cod"></div>
+                <div><label>Qtd Inicial</label><input type="number" id="p-qtd"></div>
+                <div><label>Preço Venda (Kz)</label><input type="number" id="p-venda"></div>
+                <div><label>Preço Custo (Kz)</label><input type="number" id="p-custo"></div>
+                <div><label>Stock Mínimo</label><input type="number" id="p-min"></div>
+                <button class="btn btn-add" style="margin-top:18px" onclick="salvarProduto()">Salvar Produto</button>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cód</th>
+                            <th>Produto</th>
+                            <th>Preço Venda</th>
+                            <th>Stock</th>
+                            <th>Acção</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-estoque"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- HISTÓRICO MENSAL -->
+        <div id="sec-hist" class="hidden">
+            <h1>Relatório Mensal de Vendas</h1>
+            <div class="card form-row" style="grid-template-columns: 1fr 1fr auto;">
+                <div>
+                    <label>Mês</label>
+                    <select id="filtro-mes">
+                        <option value="0">Janeiro</option>
+                        <option value="1">Fevereiro</option>
+                        <option value="2">Março</option>
+                        <option value="3">Abril</option>
+                        <option value="4">Maio</option>
+                        <option value="5">Junho</option>
+                        <option value="6">Julho</option>
+                        <option value="7">Agosto</option>
+                        <option value="8">Setembro</option>
+                        <option value="9">Outubro</optionNormally I can help with things like this, but I don't seem to
+                                have access to that content. You can try again or ask me for something else.<option
+                                value="10">Novembro</option>
+                        <option value="11">Dezembro</option>
+                    </select>
+                </div>
+                <div><label>Ano</label><input type="number" id="filtro-ano" value="2026"></div>
+                <button class="btn btn-add" style="margin-top:18px" onclick="filtrarRelatorio()">Ver Movimento</button>
+            </div>
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data/Hora</th>
+                            <th>Total Venda</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-hist"></tbody>
+                </table>
+                <div style="text-align: right; margin-top: 15px;">
+                    <h3 id="total-mensal-label" style="color: var(--success);">Total do Mês: 0,00 Kz</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let produtos = JSON.parse(localStorage.getItem('erp_ang_v3')) || [];
+        let vendas = JSON.parse(localStorage.getItem('vendas_ang_v3')) || [];
+        let config = JSON.parse(localStorage.getItem('conf_ang_v3')) || { nome: 'Minha Loja', nif: '---', end: 'Angola', tel: '---' };
+        let carrinho = [];
+
+        function show(id, el) {
+            document.querySelectorAll('.main > div').forEach(d => d.classList.add('hidden'));
+            document.getElementById('sec-' + id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            if (id === 'venda') {
+                document.getElementById('print-data').innerText = new Date().toLocaleString();
+                setTimeout(() => document.getElementById('v-scanner').focus(), 200);
+            }
+            atualizarUI();
+        }
+
+        // --- GESTÃO DA EMPRESA ---
+        function salvarConfig() {
+            config = {
+                nome: document.getElementById('conf-nome').value,
+                nif: document.getElementById('conf-nif').value,
+                end: document.getElementById('conf-end').value,
+                tel: document.getElementById('conf-tel').value
+            };
+            localStorage.setItem('conf_ang_v3', JSON.stringify(config));
+            aplicarConfig();
+            alert("Dados da empresa guardados!");
+        }
+
+        function aplicarConfig() {
+            document.getElementById('conf-nome').value = config.nome;
+            document.getElementById('conf-nif').value = config.nif;
+            document.getElementById('conf-end').value = config.end;
+            document.getElementById('conf-tel').value = config.tel;
+            document.getElementById('print-empresa').innerText = config.nome;
+            document.getElementById('print-nif').innerText = config.nif;
+            document.getElementById('print-end').innerText = config.end;
+            document.getElementById('print-tel').innerText = config.tel;
+        }
+
+        // --- SCANNER USB ---
+        document.getElementById('v-scanner').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const cod = this.value.trim();
+                const p = produtos.find(p => p.cod === cod);
+                if (p) {
+                    if (p.qtd > 0) {
+                        carrinho.push({ ...p, qtdVenda: 1, originalIdx: produtos.indexOf(p) });
+                        renderCarrinho();
+                    } else { alert("Stock esgotado!"); }
+                } else { alert("Código não encontrado!"); }
+                this.value = "";
+            }
+        });
+
+        // --- ADICIONAR MANUAL ---
+        function adicionarManual() {
+            const idx = document.getElementById('select-venda').value;
+            const qtd = parseInt(document.getElementById('v-qtd').value);
+            if (idx !== "" && produtos[idx].qtd >= qtd) {
+                carrinho.push({ ...produtos[idx], qtdVenda: qtd, originalIdx: idx });
+                renderCarrinho();
+            } else { alert("Stock insuficiente ou produto não selecionado."); }
+        }
+
+        function salvarProduto() {
+            const p = {
+                nome: document.getElementById('p-nome').value,
+                cod: document.getElementById('p-cod').value.trim(),
+                qtd: parseInt(document.getElementById('p-qtd').value) || 0,
+                preco: parseFloat(document.getElementById('p-venda').value) || 0,
+                custo: parseFloat(document.getElementById('p-custo').value) || 0,
+                min: parseInt(document.getElementById('p-min').value) || 0
+            };
+            if (!p.nome || !p.cod) return alert("Nome e Código são obrigatórios!");
+            produtos.push(p);
+            localStorage.setItem('erp_ang_v3', JSON.stringify(produtos));
+            limparCampos(); atualizarUI();
+        }
+
+        function atualizarUI() {
+            const listaE = document.getElementById('lista-estoque');
+            const resumoA = document.getElementById('resumo-alerta');
+            const selectV = document.getElementById('select-venda');
+            listaE.innerHTML = ""; resumoA.innerHTML = "";
+            selectV.innerHTML = "<option value=''>Seleccione para venda manual...</option>";
+
+            let custoTotal = 0; let alertas = 0;
+            produtos.forEach((p, i) => {
+                custoTotal += (p.custo * p.qtd);
+                const baixo = p.qtd <= p.min && p.min > 0;
+                if (baixo) {
+                    alertas++;
+                    resumoA.innerHTML += `<tr><td>${p.nome}</td><td>${p.qtd}</td><td>${p.min}</td></tr>`;
+                }
+                listaE.innerHTML += `<tr><td>${p.cod}</td><td>${p.nome}</td><td>${p.preco.toLocaleString()}</td><td class="${baixo ? 'badge-danger' : ''}">${p.qtd}</td><td><button onclick="remover(${i})">✖</button></td></tr>`;
+                selectV.innerHTML += `<option value="${i}">${p.nome}</option>`;
+            });
+            document.getElementById('dash-custo').innerText = custoTotal.toLocaleString() + " Kz";
+            document.getElementById('dash-alertas').innerText = alertas;
+            document.getElementById('dash-faturamento').innerText = vendas.reduce((a, v) => a + v.total, 0).toLocaleString() + " Kz";
+        }
+
+        function renderCarrinho() {
+            const tb = document.getElementById('carrinho-venda');
+            tb.innerHTML = ""; let t = 0;
+            carrinho.forEach(item => {
+                const sub = item.preco * item.qtdVenda; t += sub;
+                tb.innerHTML += `<tr><td>${item.nome}</td><td>${item.qtdVenda}</td><td>${item.preco.toLocaleString()}</td><td>${sub.toLocaleString()} Kz</td></tr>`;
+            });
+            document.getElementById('total-fatura').innerText = "Total: " + t.toLocaleString() + " Kz";
+        }
+
+        function finalizarFatura() {
+            if (carrinho.length === 0) return;
+            let totalV = 0;
+            carrinho.forEach(item => {
+                produtos[item.originalIdx].qtd -= item.qtdVenda;
+                totalV += (item.preco * item.qtdVenda);
+            });
+            vendas.push({ total: totalV, data: new Date().toISOString() });
+            localStorage.setItem('erp_ang_v3', JSON.stringify(produtos));
+            localStorage.setItem('vendas_ang_v3', JSON.stringify(vendas));
+            carrinho = []; renderCarrinho(); atualizarUI(); alert("Venda Finalizada!");
+        }
+
+        function filtrarRelatorio() {
+            const m = parseInt(document.getElementById('filtro-mes').value);
+            const a = parseInt(document.getElementById('filtro-ano').value);
+            let soma = 0; const list = document.getElementById('lista-hist');
+            list.innerHTML = "";
+            vendas.filter(v => {
+                const d = new Date(v.data);
+                return d.getMonth() === m && d.getFullYear() === a;
+            }).forEach(v => {
+                soma += v.total;
+                list.innerHTML += `<tr><td>${new Date(v.data).toLocaleString()}</td><td>${v.total.toLocaleString()} Kz</td></tr>`;
+            });
+            document.getElementById('total-mensal-label').innerText = "Total do Mês: " + soma.toLocaleString() + " Kz";
+        }
+
+        // --- BACKUP ---
+        function exportarDados() {
+            const dados = { produtos, vendas, config };
+            const blob = new Blob([JSON.stringify(dados)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `backup_erp_angola_${new Date().toLocaleDateString()}.json`;
+            a.click();
+        }
+
+        function importarDados(e) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const d = JSON.parse(event.target.result);
+                if (confirm("Deseja restaurar este backup?")) {
+                    localStorage.setItem('erp_ang_v3', JSON.stringify(d.produtos));
+                    localStorage.setItem('vendas_ang_v3', JSON.stringify(d.vendas));
+                    localStorage.setItem('conf_ang_v3', JSON.stringify(d.config));
+                    location.reload();
+                }
+            };
+            reader.readAsText(e.target.files[0]);
+        }
+
+        function remover(i) { produtos.splice(i, 1); localStorage.setItem('erp_ang_v3', JSON.stringify(produtos)); atualizarUI(); }
+        function limparCampos() { ['p-nome', 'p-cod', 'p-qtd', 'p-venda', 'p-custo', 'p-min'].forEach(id => document.getElementById(id).value = ""); }
+
+        aplicarConfig();
+        atualizarUI();
+    </script>
+</body>
+
+</html>
