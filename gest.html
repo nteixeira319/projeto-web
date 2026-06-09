@@ -1,223 +1,424 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ERP Angola Pro - Gestão Total</title>
+    <title>Sentinela POS - Sistema Comercial</title>
+
+    <!-- Dependências Criptográficas e Nuvem (Firebase) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
     <style>
         :root {
-            --sidebar-bg: #1e1e2d;
-            --accent: #ffb74d;
-            --text-light: #a9abbd;
-            --bg-main: #f4f5f7;
-            --success: #2ecc71;
-            --danger: #e74c3c;
-            --scanner-focus: #e3f2fd;
+            --bg-main: #111116;
+            --bg-card: #1e1e2d;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --text: #ffffff;
+            --text-muted: #a0aec0;
         }
 
         body {
-            font-family: 'Segoe UI', sans-serif;
-            background: var(--bg-main);
             margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text);
             display: flex;
-            font-size: 13px;
-            color: #3f4254;
         }
 
-        /* Menu Lateral */
-        .sidebar {
-            width: 200px;
-            background: var(--sidebar-bg);
-            color: white;
-            height: 100vh;
-            position: fixed;
-            padding: 15px;
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar h2 {
-            font-size: 0.9rem;
-            color: var(--accent);
-            text-align: center;
-            margin-bottom: 25px;
-            border-bottom: 1px solid #2b2b40;
-            padding-bottom: 10px;
-        }
-
-        .nav-item {
-            padding: 10px;
-            cursor: pointer;
-            border-radius: 6px;
-            margin-bottom: 5px;
-            color: var(--text-light);
-            transition: 0.2s;
-        }
-
-        .nav-item:hover,
-        .active {
-            background: #2b2b40;
-            color: var(--accent);
-            border-left: 4px solid var(--accent);
-        }
-
-        /* Área Principal */
-        .main {
-            margin-left: 230px;
-            padding: 20px;
-            width: calc(100% - 250px);
-        }
-
-        .stat-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .stat-box {
-            background: white;
-            padding: 12px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            border-bottom: 3px solid #ddd;
-        }
-
-        .stat-box h3 {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            margin: 0;
-            color: #7e8299;
-        }
-
-        .stat-box p {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin: 5px 0 0 0;
-        }
-
-        .card {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            margin-bottom: 20px;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        input,
-        select {
-            padding: 10px;
-            border: 1px solid #e1e1e1;
-            border-radius: 4px;
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        input:focus {
-            border-color: var(--accent);
-            outline: none;
-        }
-
-        label {
-            font-size: 0.7rem;
-            font-weight: 600;
-            color: #5e6278;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        #v-scanner {
-            background: var(--scanner-focus);
-            border: 2px solid #3498db;
-            font-weight: bold;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-
-        th {
-            text-align: left;
-            padding: 12px;
-            background: #f9f9f9;
-            border-bottom: 1px solid #f1f1f1;
-            color: #5e6278;
-        }
-
-        td {
-            padding: 12px;
-            border-bottom: 1px solid #f1f1f1;
-        }
-
-        .btn {
-            padding: 10px 15px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: 0.3s;
-            text-align: center;
-        }
-
-        .btn-add {
-            background: var(--sidebar-bg);
-            color: white;
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: white;
-        }
-
-        .btn-backup {
-            background: #34495e;
-            color: white;
-            font-size: 0.7rem;
-            margin-top: 5px;
-            width: 100%;
+        .hidden-seguro {
+            display: none !important;
         }
 
         .hidden {
             display: none;
         }
 
-        .badge-danger {
-            background: #fff5e1;
-            color: #d9214e;
-            padding: 4px;
-            border-radius: 4px;
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-card);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            border-right: 1px solid #2b2b40;
+        }
+
+        .nav-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: var(--text-muted);
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background-color: #2b2b40;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+            width: calc(100% - 250px);
+            box-sizing: border-box;
+            min-height: 100vh;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #2b2b40;
+        }
+
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-main);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background-color: var(--bg-card);
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #2b2b40;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-form {
+            text-align: left;
+            margin-top: 25px;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .login-form input,
+        .login-form select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            background: #111116;
+            border: 1px solid #2b2b40;
+            border-radius: 6px;
+            color: #fff;
+            box-sizing: border-box;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            border: none;
+            border-radius: 6px;
+            color: #fff;
             font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-login:hover {
+            background: var(--accent-hover);
+        }
+
+        .alternar-link {
+            display: block;
+            margin-top: 15px;
+            color: var(--accent);
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: underline;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2b2b40;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #2ecc71;
+            color: #fff;
+        }
+
+        .badge-danger {
+            background: #ef4444;
+            color: #fff;
         }
 
         @media print {
 
+            /* 1. Esconde a interface padrão do sistema na hora de imprimir */
             .sidebar,
-            .btn,
-            #esconder-na-impressao,
-            #titulo-venda,
-            .nav-item {
+            button,
+            .alternar-link,
+            #v-scanner,
+            label,
+            select,
+            input,
+            .nav-item,
+            hr,
+            .main,
+            .card {
                 display: none !important;
             }
 
-            .main {
-                margin: 0;
-                width: 100%;
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
             }
 
-            .card {
-                box-shadow: none;
-                border: none;
+            /* 2. Se a secção ativa for a de Venda, força o Carrinho a aparecer no papel */
+            #sec-venda:not(.hidden) {
+                display: block !important;
+            }
+
+            #sec-venda:not(.hidden) table,
+            #sec-venda:not(.hidden) th,
+            #sec-venda:not(.hidden) td {
+                color: #000 !important;
+                border-bottom: 1px dotted #000 !important;
+                display: table !important;
+                width: 100% !important;
+            }
+
+            #sec-venda:not(.hidden) #total-fatura {
+                color: #000 !important;
+                display: block !important;
+                text-align: right !important;
+            }
+
+            /* 3. Se a secção ativa for a do Caixa, força o Relatório a aparecer no papel */
+            #sec-hist:not(.hidden) {
+                display: block !important;
+            }
+
+            #sec-hist:not(.hidden) table,
+            #sec-hist:not(.hidden) th,
+            #sec-hist:not(.hidden) td {
+                color: #000 !important;
+                border-bottom: 1px dotted #000 !important;
+                display: table !important;
+                width: 100% !important;
+            }
+
+            #sec-hist:not(.hidden) #total-mensal-label {
+                color: #000 !important;
+                display: block !important;
+            }
+        }
+
+        @media print {
+
+            /* 1. Oculta menus, botões, barras de pesquisa e elementos interativos */
+            .sidebar,
+            button,
+            .alternar-link,
+            #v-scanner,
+            label,
+            select,
+            input,
+            .nav-item,
+            hr {
+                display: none !important;
+            }
+
+            /* 2. Configura a folha para o formato e tipografia de rolo térmico */
+            body {
+                background: #fff !important;
+                color: #000 !important;
+                display: flex !important;
+                justify-content: center !important;
+                font-family: 'Courier New', Courier, monospace !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact;
+            }
+
+            /* 3. Define a largura padrão de 80mm (300px) para impressoras de talões */
+            .main {
+                margin-left: 0 !important;
+                padding: 10px !important;
+                width: 300px !important;
+                display: block !important;
+            }
+
+            /* 4. Esconde todas as abas do sistema */
+            .main>div {
+                display: none !important;
+            }
+
+            /* 5. Exibe apenas a aba ativa (Venda ou Caixa) e reseta o formato */
+            .main>div:not(.hidden) {
+                display: block !important;
+                background: #fff !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+
+            /* Oculta o título H2 padrão da aplicação para não duplicar */
+            .main>div:not(.hidden) h2 {
+                display: none !important;
+            }
+
+            /* =========================================================================
+               CABEÇALHO DINÂMICO DA LOJA (INJETADO APENAS NA IMPRESSÃO)
+               ========================================================================= */
+            .main>div:not(.hidden)::before {
+                content: "*** TALÃO DE VENDA ***\A\A"
+                    "SENTINELA POS\A"
+                    "SISTEMA DE GESTÃO COMERCIAL\A"
+                    "Luanda, Angola\A"
+                    "--------------------------------\A"
+                    "Data/Hora: " attr(data-print-time) "\A"
+                    "--------------------------------";
+                display: block !important;
+                text-align: center !important;
+                font-size: 12px !important;
+                white-space: pre !important;
+                margin-bottom: 15px !important;
+                line-height: 1.4 !important;
+            }
+
+            /* Força o título principal do cabeçalho a destacar-se */
+            .main>div:not(.hidden)::before {
+                font-weight: bold !important;
+            }
+
+            /* =========================================================================
+               REFINAMENTO DO LAYOUT DA TABELA DE PRODUTOS
+               ========================================================================= */
+            table {
+                width: 100% !important;
+                margin-top: 10px !important;
+                border-collapse: collapse !important;
+            }
+
+            /* Linha tracejada fina e limpa entre os artigos */
+            tr {
+                border-bottom: 1px dotted #000 !important;
+            }
+
+            th {
+                font-weight: bold !important;
+                font-size: 12px !important;
+                padding: 6px 0 !important;
+                border-bottom: 1px dashed #000 !important;
+            }
+
+            td {
+                padding: 6px 0 !important;
+                font-size: 13px !important;
+                word-break: break-all !important;
+            }
+
+            /* Alinhamento perfeito das colunas estilo PDV */
+            th:nth-child(1),
+            td:nth-child(1) {
+                text-align: left !important;
+                width: 45% !important;
+            }
+
+            /* Descrição */
+            th:nth-child(2),
+            td:nth-child(2) {
+                text-align: center !important;
+                width: 15% !important;
+            }
+
+            /* Qtd */
+            th:nth-child(3),
+            td:nth-child(3) {
+                text-align: right !important;
+                width: 20% !important;
+            }
+
+            /* Preço */
+            th:nth-child(4),
+            td:nth-child(4) {
+                text-align: right !important;
+                width: 20% !important;
+            }
+
+            /* Subtotal */
+
+            /* =========================================================================
+               RODAPÉ FINANCEIRO E AGRADECIMENTO
+               ========================================================================= */
+            #total-fatura,
+            #total-mensal-label {
+                color: #000 !important;
+                display: block !important;
+                text-align: right !important;
+                font-size: 16px !important;
+                font-weight: bold !important;
+                margin-top: 15px !important;
+                padding-top: 8px !important;
+                border-top: 1px dashed #000 !important;
+                letter-spacing: 0.5px !important;
+            }
+
+            /* Mensagem final de fecho de documento */
+            .main>div:not(.hidden)::after {
+                content: "\A================================\A"
+                    "Obrigado pela sua preferência!\A"
+                    "Volte Sempre\A"
+                    "--------------------------------\A"
+                    "Software Parceiro: Sentinela POS";
+                display: block !important;
+                text-align: center !important;
+                font-size: 11px !important;
+                white-space: pre !important;
+                margin-top: 20px !important;
+                line-height: 1.5 !important;
             }
         }
     </style>
@@ -225,165 +426,220 @@
 
 <body>
 
-    <div class="sidebar">
-        <h2>ANGOLA ERP</h2>
-        <div class="nav-item active" onclick="show('dash', this)">📊 Painel Geral</div>
-        <div class="nav-item" onclick="show('estoque', this)">📦 Stock / Registo</div>
-        <div class="nav-item" onclick="show('venda', this)">💵 Faturação</div>
-        <div class="nav-item" onclick="show('hist', this)">📅 Histórico Mensal</div>
-        <div class="nav-item" onclick="show('config', this)">⚙️ Definições</div>
+    <!-- CORTINA DE AUTENTICAÇÃO -->
+    <div id="janela-seguranca" class="login-overlay">
+        <!-- Caixa Login -->
+        <div id="box-login" class="login-box">
+            <h2>SENTINELA POS</h2>
+            <p>Autenticação do Operador</p>
+            <div class="login-form">
+                <label>Utilizador:</label>
+                <input type="text" id="login-user" placeholder="Ex: pedro_vendedor">
 
-        <div style="margin-top: auto; padding-bottom: 10px;">
-            <hr>
-            <button class="btn btn-backup" onclick="exportarDados()">📥 Exportar Backup</button>
-            <label class="btn btn-backup" style="display: block; cursor: pointer;">
-                📤 Importar Backup
-                <input type="file" id="importFile" style="display: none;" onchange="importarDados(event)">
-            </label>
+                <label>Palavra-passe:</label>
+                <input type="password" id="login-pass" placeholder="******">
+
+                <button class="btn-login" onclick="validarAcesso()">Entrar no Sistema</button>
+                <span class="alternar-link" onclick="alternarJanelas('registro')">Registar Nova Empresa/Admin</span>
+            </div>
+        </div>
+
+        <!-- Caixa Registo Inicial -->
+        <div id="box-registro" class="login-box hidden-seguro">
+            <h2>SENTINELA POS</h2>
+            <p>Configuração Inicial do Sistema</p>
+            <div class="login-form" style="max-height: 70vh; overflow-y: auto; padding-right: 5px;">
+                <label>Nome da Empresa *</label>
+                <input type="text" id="reg-loja" placeholder="Ex: Supermercado Sentinela">
+
+                <label>NIF da Empresa</label>
+                <input type="text" id="reg-nif" placeholder="Ex: 500012345">
+
+                <label>Número do Caixa *</label>
+                <input type="text" id="reg-caixa" placeholder="Ex: Caixa 01">
+
+                <label>Endereço</label>
+                <input type="text" id="reg-end" placeholder="Ex: Luanda, Angola">
+
+                <label>Telefone</label>
+                <input type="text" id="reg-tel" placeholder="Ex: +244 920 000 000">
+
+                <hr style="border-color: #2b2b40; margin: 15px 0;">
+                <p style="color: #ffb74d; margin-bottom: 10px; font-size: 13px;">Criar Conta Admin:</p>
+
+                <label>Utilizador Admin *</label>
+                <input type="text" id="reg-user" placeholder="Ex: admin">
+
+                <label>Palavra-passe Admin *</label>
+                <input type="password" id="reg-pass" placeholder="******">
+
+                <button class="btn-login" style="background: #2ecc71;" onclick="salvarRegistoInicial()">Finalizar
+                    Configuração</button>
+                <span class="alternar-link" onclick="alternarJanelas('login')">Voltar para o Login</span>
+            </div>
         </div>
     </div>
 
+    <!-- MENU LATERAL -->
+    <div class="sidebar">
+        <h2 style="margin-bottom: 5px; color: var(--accent); font-size: 22px; text-align: center;">SENTINELA POS</h2>
+        <p
+            style="margin-top: 0; margin-bottom: 20px; font-size: 11px; text-align: center; color: var(--text-muted); letter-spacing: 1px;">
+            SISTEMA COMERCIAL</p>
+
+        <div
+            style="padding: 12px; margin-bottom: 25px; background-color: #2b2b40; border-left: 4px solid #ffb74d; border-radius: 4px;">
+            <span
+                style="display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Operador
+                Ativo:</span>
+            <span id="nome-operador-logado"
+                style="display: block; font-size: 14px; color: #fff; font-weight: bold; margin-top: 3px;">---</span>
+        </div>
+
+        <div class="nav-item active" onclick="show('dash', this)">📊 Painel Principal</div>
+        <div class="nav-item" onclick="show('venda', this)">🛒 Realizar Venda</div>
+        <div class="nav-item" onclick="show('estoque', this)">📦 Gestão de Stock</div>
+        <div class="nav-item" onclick="show('usuarios', this)">👥 Operadores/Caixas</div>
+        <div class="nav-item" onclick="show('hist', this)">📈 O Meu Caixa / Histórico</div>
+        <div class="nav-item" onclick="show('config', this)">⚙️ Configurações</div>
+
+        <hr style="border-color: #2b2b40; margin: 25px 0;">
+        <div onclick="efetuarLogout()"
+            style="padding: 10px; background-color: #ef4444; color: white; text-align: center; border-radius: 6px; cursor: pointer; font-weight: bold;">
+            🚪 Terminar Sessão</div>
+    </div>
+
+    <!-- ÁREA CONTEÚDO -->
     <div class="main">
-        <!-- DEFINIÇÕES DA EMPRESA -->
-        <div id="sec-config" class="hidden">
-            <h1>Dados da Empresa</h1>
-            <div class="card form-row">
-                <div><label>Nome da Loja</label><input type="text" id="conf-nome"></div>
-                <div><label>NIF</label><input type="text" id="conf-nif"></div>
-                <div><label>Endereço</label><input type="text" id="conf-end"></div>
-                <div><label>Telefone</label><input type="text" id="conf-tel"></div>
-                <button class="btn btn-add" style="margin-top:18px; background: var(--success);"
-                    onclick="salvarConfig()">Gravar Dados</button>
+        <!-- ABA: PAINEL -->
+        <div id="sec-dash" class="card">
+            <h2>Painel Gerencial</h2>
+            <div style="display: flex; gap: 20px; margin-top: 20px;">
+                <div style="background: #2b2b40; padding: 20px; border-radius: 6px; flex: 1;">
+                    <p style="color: var(--text-muted); margin: 0;">Faturação Bruta</p>
+                    <h3 id="dash-faturamento" style="font-size: 24px; margin: 10px 0 0 0;">0 Kz</h3>
+                </div>
+                <div style="background: #2b2b40; padding: 20px; border-radius: 6px; flex: 1;">
+                    <p style="color: var(--text-muted); margin: 0;">Custo em Stock</p>
+                    <h3 id="dash-custo" style="font-size: 24px; margin: 10px 0 0 0;">0 Kz</h3>
+                </div>
+                <div style="background: #2b2b40; padding: 20px; border-radius: 6px; flex: 1;">
+                    <p style="color: #ef4444; margin: 0;">Alertas Rutura</p>
+                    <h3 id="dash-alertas" style="font-size: 24px; margin: 10px 0 0 0;">0</h3>
+                </div>
             </div>
+            <h3 style="margin-top: 30px; color: #ef4444;">Produtos em Alerta</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Stock</th>
+                        <th>Mínimo</th>
+                    </tr>
+                </thead>
+                <tbody id="resumo-alerta"></tbody>
+            </table>
         </div>
 
-        <!-- DASHBOARD -->
-        <div id="sec-dash">
-            <h1>Dashboard</h1>
-            <div class="stat-grid">
-                <div class="stat-box" style="border-color: var(--success)">
-                    <h3>Total Faturado</h3>
-                    <p id="dash-faturamento">0,00 Kz</p>
-                </div>
-                <div class="stat-box" style="border-color: var(--accent)">
-                    <h3>Valor em Stock</h3>
-                    <p id="dash-custo">0,00 Kz</p>
-                </div>
-                <div class="stat-box" style="border-color: var(--danger)">
-                    <h3>Alertas Stock</h3>
-                    <p id="dash-alertas">0</p>
-                </div>
+        <!-- ABA: VENDA -->
+        <div id="sec-venda" class="card hidden">
+            <div id="cabecalho-fatura-print" class="hidden-print-control"></div>
+            <h2>Posto de Operação de Vendas</h2>
+            <div style="margin-bottom: 20px;">
+                <label>Leitura de Código de Barras:</label>
+                <input type="text" id="v-scanner"
+                    style="width: 100%; padding: 10px; margin-top: 5px; background: #111116; border: 1px solid #2b2b40; color: #fff; border-radius: 6px;"
+                    placeholder="Passe o leitor aqui...">
             </div>
-            <div class="card">
-                <h3>Avisos de Stock Baixo</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Produto</th>
-                            <th>Atual</th>
-                            <th>Mínimo</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resumo-alerta"></tbody>
-                </table>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <select id="select-venda"
+                    style="flex: 2; padding: 10px; background: #111116; border: 1px solid #2b2b40; color: #fff; border-radius: 6pxHash;"></select>
+                <input type="number" id="v-qtd" value="1" min="1"
+                    style="flex: 0.5; padding: 10px; background: #111116; border: 1px solid #2b2b40; color: #fff; border-radius: 6px;">
+                <button onclick="adicionarManual()"
+                    style="flex: 1; background: var(--accent); border: none; color: white; font-weight: bold; border-radius: 6px; cursor: pointer;">Adicionar</button>
             </div>
+            <h3>Carrinho de Compras</h3>
+            <!-- COLA ESTA LINHA EXATAMENTE AQUI, ANTES DA TABELA -->
+            <div id="cabecalho-fatura-print"></div>
+
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Qtd</th>
+                        <th>Preço</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody id="carrinho-venda"></tbody>
+            </table>
+            <h2 id="total-fatura" style="text-align: right; margin-top: 20px; color: #2ecc71;">Total: 0 Kz</h2>
+            <button onclick="finalizarFatura()"
+                style="width: 100%; padding: 15px; background: #2ecc71; border: none; color: white; font-weight: bold; font-size: 16px; border-radius: 6px; cursor: pointer; margin-top: 15px;">Emitir
+                e Imprimir Fatura</button>
         </div>
 
-        <!-- FATURAÇÃO (DUPLA ENTRADA) -->
-        <div id="sec-venda" class="hidden">
-            <h1 id="titulo-venda">Faturação</h1>
-
-            <div id="area-impressao">
-                <!-- Cabeçalho da Fatura -->
-                <div class="card" id="cabecalho-fatura"
-                    style="text-align: center; border-bottom: 1px dashed #ccc; margin-bottom: 10px;">
-                    <h2 id="print-empresa" style="margin:0">---</h2>
-                    <p style="margin:2px 0">NIF: <span id="print-nif">---</span> | Tel: <span id="print-tel">---</span>
-                    </p>
-                    <p style="margin:2px 0" id="print-end">---</p>
-                    <small>Data: <span id="print-data"></span></small>
-                </div>
-
-                <!-- ENTRADA DE PRODUTOS (Misto: Scanner + Manual) -->
-                <div class="card" id="esconder-na-impressao" style="background: #f8f9fa;">
-                    <div class="form-row" style="grid-template-columns: 1.5fr 2fr 0.8fr auto;">
-                        <div>
-                            <label>⚡ SCANNER (USB)</label>
-                            <input type="text" id="v-scanner" placeholder="Bipe aqui..." autofocus>
-                        </div>
-                        <div>
-                            <label>Ou Seleção Manual</label>
-                            <select id="select-venda"></select>
-                        </div>
-                        <div>
-                            <label>Qtd</label>
-                            <input type="number" id="v-qtd" value="1" min="1">
-                        </div>
-                        <div style="padding-top:18px">
-                            <button class="btn btn-add" onclick="adicionarManual()">Adicionar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Produto</th>
-                                <th>Qtd</th>
-                                <th>Preço</th>
-                                <th>Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody id="carrinho-venda"></tbody>
-                    </table>
-                    <div style="text-align: right; margin-top: 15px;">
-                        <h2 id="total-fatura">Total: 0,00 Kz</h2>
-                    </div>
-                </div>
+        <!-- ABA: STOCK -->
+        <div id="sec-estoque" class="card hidden">
+            <h2>Registo de Mercadorias</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <input type="text" id="p-nome" placeholder="Nome do Artigo">
+                <input type="text" id="p-cod" placeholder="Código de Barras">
+                <input type="number" id="p-qtd" placeholder="Quantidade">
+                <input type="number" id="p-venda" placeholder="Preço de Venda (Kz)">
+                <input type="number" id="p-custo" placeholder="Preço de Custo">
+                <input type="number" id="p-min" placeholder="Stock Mínimo Alerta">
             </div>
-
-            <div style="display: flex; gap: 10px;" id="botoes-venda">
-                <button class="btn btn-success" style="flex: 2;" onclick="finalizarFatura()">Finalizar e Abater
-                    Stock</button>
-                <button class="btn" style="flex: 1; background: #34495e; color: white;" onclick="window.print()">🖨️
-                    Imprimir</button>
-            </div>
-        </div>
-        <!-- REGISTO / ESTOQUE -->
-        <div id="sec-estoque" class="hidden">
-            <h1>Registo de Stock</h1>
-            <div class="card form-row">
-                <div><label>Nome do Produto *</label><input type="text" id="p-nome"></div>
-                <div><label>Cód. Barras (USB)</label><input type="text" id="p-cod"></div>
-                <div><label>Qtd Inicial</label><input type="number" id="p-qtd"></div>
-                <div><label>Preço Venda (Kz)</label><input type="number" id="p-venda"></div>
-                <div><label>Preço Custo (Kz)</label><input type="number" id="p-custo"></div>
-                <div><label>Stock Mínimo</label><input type="number" id="p-min"></div>
-                <button class="btn btn-add" style="margin-top:18px" onclick="salvarProduto()">Salvar Produto</button>
-            </div>
-            <div class="card">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Cód</th>
-                            <th>Produto</th>
-                            <th>Preço Venda</th>
-                            <th>Stock</th>
-                            <th>Acção</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lista-estoque"></tbody>
-                </table>
-            </div>
+            <button onclick="salvarProduto()"
+                style="padding: 12px 25px; background: var(--accent); border:none; color:white; font-weight:bold; border-radius:6px; cursor:pointer;">Gravar
+                no Inventário</button>
+            <h3 style="margin-top: 30px;">Inventário</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cód</th>
+                        <th>Artigo</th>
+                        <th>Preço</th>
+                        <th>Stock</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-estoque"></tbody>
+            </table>
         </div>
 
-        <!-- HISTÓRICO MENSAL -->
-        <div id="sec-hist" class="hidden">
-            <h1>Relatório Mensal de Vendas</h1>
-            <div class="card form-row" style="grid-template-columns: 1fr 1fr auto;">
-                <div>
-                    <label>Mês</label>
+        <!-- ABA: OPERADORES -->
+        <div id="sec-usuarios" class="card hidden">
+            <h2>Controlo de Operadores</h2>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <input type="text" id="p-user-nome" placeholder="Utilizador" style="flex:1;">
+                <input type="password" id="p-user-pass" placeholder="Senha" style="flex:1;">
+                <select id="p-user-cargo" style="flex:1;">
+                    <option value="Vendedor">Vendedor</option>
+                    <option value="Admin">Administrador</option>
+                </select>
+                <button onclick="salvarNovoOperadorNoPainel()"
+                    style="padding:10px 20px; background:#2ecc71; border:none; color:white; font-weight:bold; border-radius:6px; cursor:pointer;">Adicionar</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Utilizador</th>
+                        <th>Perfil</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-usuarios-painel"></tbody>
+            </table>
+        </div>
+
+        <!-- ABA: HISTÓRICO / CAIXA DIÁRIO -->
+        <div id="sec-hist" class="card hidden">
+            <div id="zona-admin-hist">
+                <h2>Histórico Geral de Faturação</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 20px;">
                     <select id="filtro-mes">
                         <option value="0">Janeiro</option>
                         <option value="1">Fevereiro</option>
@@ -394,204 +650,588 @@
                         <option value="6">Julho</option>
                         <option value="7">Agosto</option>
                         <option value="8">Setembro</option>
-                        <option value="9">Outubro</optionNormally I can help with things like this, but I don't seem to
-                                have access to that content. You can try again or ask me for something else.<option
-                                value="10">Novembro</option>
+                        <option value="9">Outubro</option>
+                        <option value="10">Novembro</option>
                         <option value="11">Dezembro</option>
                     </select>
+                    <select id="filtro-ano">
+                        <option value="2026">2026</option>
+                    </select>
+                    <button onclick="filtrarRelatorio()"
+                        style="padding:10px 20px; background: var(--accent); border:none; color:white; font-weight:bold; border-radius:6px; cursor:pointer;">Filtrar</button>
                 </div>
-                <div><label>Ano</label><input type="number" id="filtro-ano" value="2026"></div>
-                <button class="btn btn-add" style="margin-top:18px" onclick="filtrarRelatorio()">Ver Movimento</button>
             </div>
-            <div class="card">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Data/Hora</th>
-                            <th>Total Venda</th>
-                        </tr>
-                    </thead>
-                    <tbody id="lista-hist"></tbody>
-                </table>
-                <div style="text-align: right; margin-top: 15px;">
-                    <h3 id="total-mensal-label" style="color: var(--success);">Total do Mês: 0,00 Kz</h3>
-                </div>
+
+            <div id="zona-vendedor-caixa" class="hidden">
+                <h2>Movimento do Meu Caixa (Hoje)</h2>
+                <p style="color: var(--text-muted); margin-bottom: 20px;">Abaixo estão listadas todas as vendas que
+                    processaste no turno atual.</p>
+            </div>
+
+            <h3 id="total-mensal-label" style="color: #ffb74d; font-size: 20px; margin-top: 15px;">Total Acumulado: 0 Kz
+            </h3>
+
+            <table style="margin-top: 15px;">
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Operador</th>
+                        <th>Caixa</th>
+                        <th>Total Faturado</th>
+                    </tr>
+                </thead>
+                <tbody id="lista-hist"></tbody>
+            </table>
+
+            <div id="bloco-botao-fecho" class="hidden"
+                style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #2b2b40;">
+                <button onclick="executarFechoDeCaixaNaTela()"
+                    style="width: 100%; padding: 15px; background: #ffb74d; color: #111116; border: none; font-weight: bold; font-size: 16px; border-radius: 6px; cursor: pointer;">
+                    💰 Fechar Caixa e Encerrar Turno
+                </button>
             </div>
         </div>
+
+        <!-- ABA: CONFIGURAÇÕES -->
+        <div id="sec-config" class="card hidden">
+            <h2>Parâmetros</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                <input type="text" id="conf-nome" placeholder="Empresa">
+                <input type="text" id="conf-nif" placeholder="NIF">
+                <input type="text" id="conf-caixa" placeholder="ID Caixa">
+                <input type="text" id="conf-end" placeholder="Endereço">
+                <input type="text" id="conf-tel" placeholder="Telefone">
+            </div>
+            <button onclick="salvarConfig()"
+                style="padding:12px 25px; background:#2ecc71; border:none; color:white; font-weight:bold; border-radius:6px; cursor:pointer;">Atualizar</button>
+        </div>
     </div>
+
+    <!-- JAVASCRIPT CORRIGIDO E UNIFICADO -->
     <script>
-        let produtos = JSON.parse(localStorage.getItem('erp_ang_v3')) || [];
-        let vendas = JSON.parse(localStorage.getItem('vendas_ang_v3')) || [];
-        let config = JSON.parse(localStorage.getItem('conf_ang_v3')) || { nome: 'Minha Loja', nif: '---', end: 'Angola', tel: '---' };
+        const firebaseConfig = {
+            apiKey: "COLA_AQUI_A_TUA_API_KEY",
+            authDomain: "gans-imoveis.firebaseapp.com",
+            projectId: "gans-imoveis",
+            storageBucket: "gans-imoveis.appspot.com",
+            messagingSenderId: "NUMERO_DE_SENDER_ID",
+            appId: "ID_DA_TUA_APP_WEB"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const dbExterno = firebase.firestore();
+        const CHAVE_SECRETA = "SentinelaPOS_Angola_2026_SecureKey";
+        let jaEstaSincronizando = false;
+
+        function guardarSeguro(chave, dados) {
+            const textoLimpo = JSON.stringify(dados);
+            const textoCifrado = CryptoJS.AES.encrypt(textoLimpo, CHAVE_SECRETA).toString();
+            localStorage.setItem(chave, textoCifrado);
+        }
+
+        function lerSeguro(chave) {
+            const textoCifrado = localStorage.getItem(chave);
+            if (!textoCifrado) return null;
+            try {
+                const bytes = CryptoJS.AES.decrypt(textoCifrado, CHAVE_SECRETA);
+                return JSON.parse(bytes.toString(CryptoJS.enc.Utf8));
+            } catch (e) { return null; }
+        }
+
+        let produtos = lerSeguro('erp_ang_v3') || [];
+        let vendas = lerSeguro('vendas_ang_v3') || [];
+        let config = lerSeguro('conf_ang_v3') || null;
+        let utilizadores = lerSeguro('utilizadores_ang_v3') || [];
+        let utilizadorLogado = null;
         let carrinho = [];
 
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const boxLogin = document.getElementById('box-login');
+                const boxRegistro = document.getElementById('box-registro');
+                const jan = document.getElementById('janela-seguranca');
+
+                if (jan && boxLogin && boxRegistro) {
+                    jan.classList.remove('hidden-seguro');
+                    if (!config || !utilizadores || utilizadores.length === 0) {
+                        boxLogin.classList.add('hidden-seguro');
+                        boxRegistro.classList.remove('hidden-seguro');
+                    } else {
+                        boxLogin.classList.remove('hidden-seguro');
+                        boxRegistro.classList.add('hidden-seguro');
+                    }
+                }
+                aplicarConfig();
+                atualizarUI();
+            } catch (err) { console.error(err); }
+        });
+
+        function alternarJanelas(tela) {
+            const boxLogin = document.getElementById('box-login');
+            const boxRegistro = document.getElementById('box-registro');
+            if (tela === 'registro') {
+                boxLogin.classList.add('hidden-seguro');
+                boxRegistro.classList.remove('hidden-seguro');
+            } else {
+                if (!config || utilizadores.length === 0) { alert("Configure a empresa primeiro!"); return; }
+                boxLogin.classList.remove('hidden-seguro');
+                boxRegistro.classList.add('hidden-seguro');
+            }
+        }
+
+        function salvarRegistoInicial() {
+            const nomeLoja = document.getElementById('reg-loja').value.trim();
+            const nif = document.getElementById('reg-nif').value.trim() || "---";
+            const caixa = document.getElementById('reg-caixa').value.trim() || "Caixa Geral";
+            const end = document.getElementById('reg-end').value.trim() || "Angola";
+            const tel = document.getElementById('reg-tel').value.trim() || "---";
+            const username = document.getElementById('reg-user').value.trim().toLowerCase();
+            const password = document.getElementById('reg-pass').value;
+
+            if (!nomeLoja || !caixa || !username || !password) return alert("Preencha os campos obrigatórios.");
+
+            config = { nome: nomeLoja, nif, caixa, end, tel };
+            guardarSeguro('conf_ang_v3', config);
+
+            utilizadores.push({ user: username, passHash: CryptoJS.SHA256(password).toString(), cargo: "Admin" });
+            guardarSeguro('utilizadores_ang_v3', utilizadores);
+
+            alert("Configuração guardada!");
+            location.reload();
+        }
+
+        function validarAcesso() {
+            const userCampo = document.getElementById('login-user');
+            const passCampo = document.getElementById('login-pass');
+            if (!userCampo || !passCampo) return;
+
+            const userDigitado = userCampo.value.trim().toLowerCase();
+            const passDigitada = passCampo.value;
+
+            if (!userDigitado || !passDigitada) return alert("Preencha todos os campos.");
+
+            const hashDigitado = CryptoJS.SHA256(passDigitada).toString();
+            const contaValida = utilizadores.find(u => u && u.user === userDigitado && u.passHash === hashDigitado);
+
+            if (contaValida) {
+                utilizadorLogado = contaValida;
+                document.getElementById('nome-operador-logado').innerText = utilizadorLogado.user.toUpperCase() + ` (${utilizadorLogado.cargo})`;
+                document.getElementById('janela-seguranca').classList.add('hidden-seguro');
+                document.querySelectorAll('.main > div').forEach(d => d.classList.add('hidden'));
+
+                const itensMenu = document.querySelectorAll('.sidebar .nav-item');
+                if (utilizadorLogado.cargo === "Vendedor") {
+                    document.getElementById('sec-venda').classList.remove('hidden');
+                    itensMenu.forEach(item => {
+                        const t = item.innerText.toLowerCase();
+                        item.style.display = (t.includes('venda') || t.includes('caixa') || t.includes('sessão')) ? 'block' : 'none';
+                    });
+                } else {
+                    document.getElementById('sec-dash').classList.remove('hidden');
+                    itensMenu.forEach(item => item.style.display = 'block');
+                }
+                aplicarConfig();
+                atualizarUI();
+                sincronizarComNuvem();
+            } else {
+                alert("Utilizador ou Senha incorretos!");
+            }
+        }
+
+        function efetuarLogout() {
+            if (confirm("Tens a certeza que desejas terminar a sessão e sair do sistema?")) {
+                location.reload();
+            }
+        }
+
         function show(id, el) {
+            if (!utilizadorLogado) return;
+            if (utilizadorLogado.cargo === "Vendedor" && id !== 'venda' && id !== 'hist') {
+                return alert("Acesso Negado!");
+            }
             document.querySelectorAll('.main > div').forEach(d => d.classList.add('hidden'));
             document.getElementById('sec-' + id).classList.remove('hidden');
             document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-            el.classList.add('active');
-            if (id === 'venda') {
-                document.getElementById('print-data').innerText = new Date().toLocaleString();
-                setTimeout(() => document.getElementById('v-scanner').focus(), 200);
-            }
+            if (el) el.classList.add('active');
             atualizarUI();
         }
 
-        // --- GESTÃO DA EMPRESA ---
-        function salvarConfig() {
-            config = {
-                nome: document.getElementById('conf-nome').value,
-                nif: document.getElementById('conf-nif').value,
-                end: document.getElementById('conf-end').value,
-                tel: document.getElementById('conf-tel').value
-            };
-            localStorage.setItem('conf_ang_v3', JSON.stringify(config));
-            aplicarConfig();
-            alert("Dados da empresa guardados!");
+        function salvarNovoOperadorNoPainel() {
+            const username = document.getElementById('p-user-nome').value.trim().toLowerCase();
+            const password = document.getElementById('p-user-pass').value;
+            const cargo = document.getElementById('p-user-cargo').value;
+            if (!username || !password) return alert("Campos vazios!");
+            utilizadores.push({ user: username, passHash: CryptoJS.SHA256(password).toString(), cargo });
+            guardarSeguro('utilizadores_ang_v3', utilizadores);
+            alert("Operador adicionado!");
+            document.getElementById('p-user-nome').value = "";
+            document.getElementById('p-user-pass').value = "";
+            renderizarListaUsuarios();
         }
 
-        function aplicarConfig() {
-            document.getElementById('conf-nome').value = config.nome;
-            document.getElementById('conf-nif').value = config.nif;
-            document.getElementById('conf-end').value = config.end;
-            document.getElementById('conf-tel').value = config.tel;
-            document.getElementById('print-empresa').innerText = config.nome;
-            document.getElementById('print-nif').innerText = config.nif;
-            document.getElementById('print-end').innerText = config.end;
-            document.getElementById('print-tel').innerText = config.tel;
+        function renderizarListaUsuarios() {
+            const tabela = document.getElementById('lista-usuarios-painel');
+            if (!tabela) return; tabela.innerHTML = "";
+            utilizadores.forEach((u, i) => {
+                tabela.innerHTML += `<tr><td>${u.user}</td><td><span class="badge ${u.cargo === 'Admin' ? 'badge-danger' : 'badge-success'}">${u.cargo}</span></td><td><button onclick="eliminarUsuario(${i})">✖</button></td></tr>`;
+            });
         }
 
-        // --- SCANNER USB ---
+        function eliminarUsuario(i) {
+            if (confirm("Remover utilizador?")) {
+                utilizadores.splice(i, 1); guardarSeguro('utilizadores_ang_v3', utilizadores); renderizarListaUsuarios();
+            }
+        }
+
         document.getElementById('v-scanner').addEventListener('keypress', function (e) {
             if (e.key === 'Enter') {
                 const cod = this.value.trim();
-                const p = produtos.find(p => p.cod === cod);
+                if (!cod) return;
+                const p = produtos.find(prod => prod.cod === cod);
                 if (p) {
                     if (p.qtd > 0) {
                         carrinho.push({ ...p, qtdVenda: 1, originalIdx: produtos.indexOf(p) });
                         renderCarrinho();
-                    } else { alert("Stock esgotado!"); }
-                } else { alert("Código não encontrado!"); }
-                this.value = "";
+                    } else { alert("❌ Stock esgotado!"); }
+                } else { alert("❌ Não encontrado!"); }
+                this.value = ""; this.focus();
             }
         });
 
-        // --- ADICIONAR MANUAL ---
         function adicionarManual() {
-            const idx = document.getElementById('select-venda').value;
-            const qtd = parseInt(document.getElementById('v-qtd').value);
-            if (idx !== "" && produtos[idx].qtd >= qtd) {
-                carrinho.push({ ...produtos[idx], qtdVenda: qtd, originalIdx: idx });
-                renderCarrinho();
-            } else { alert("Stock insuficiente ou produto não selecionado."); }
-        }
+            const selectEl = document.getElementById('select-venda');
+            const qtdEl = document.getElementById('v-qtd');
+            const idx = selectEl.value;
+            const qtd = parseInt(qtdEl.value) || 1;
 
-        function salvarProduto() {
-            const p = {
-                nome: document.getElementById('p-nome').value,
-                cod: document.getElementById('p-cod').value.trim(),
-                qtd: parseInt(document.getElementById('p-qtd').value) || 0,
-                preco: parseFloat(document.getElementById('p-venda').value) || 0,
-                custo: parseFloat(document.getElementById('p-custo').value) || 0,
-                min: parseInt(document.getElementById('p-min').value) || 0
-            };
-            if (!p.nome || !p.cod) return alert("Nome e Código são obrigatórios!");
-            produtos.push(p);
-            localStorage.setItem('erp_ang_v3', JSON.stringify(produtos));
-            limparCampos(); atualizarUI();
-        }
-
-        function atualizarUI() {
-            const listaE = document.getElementById('lista-estoque');
-            const resumoA = document.getElementById('resumo-alerta');
-            const selectV = document.getElementById('select-venda');
-            listaE.innerHTML = ""; resumoA.innerHTML = "";
-            selectV.innerHTML = "<option value=''>Seleccione para venda manual...</option>";
-
-            let custoTotal = 0; let alertas = 0;
-            produtos.forEach((p, i) => {
-                custoTotal += (p.custo * p.qtd);
-                const baixo = p.qtd <= p.min && p.min > 0;
-                if (baixo) {
-                    alertas++;
-                    resumoA.innerHTML += `<tr><td>${p.nome}</td><td>${p.qtd}</td><td>${p.min}</td></tr>`;
-                }
-                listaE.innerHTML += `<tr><td>${p.cod}</td><td>${p.nome}</td><td>${p.preco.toLocaleString()}</td><td class="${baixo ? 'badge-danger' : ''}">${p.qtd}</td><td><button onclick="remover(${i})">✖</button></td></tr>`;
-                selectV.innerHTML += `<option value="${i}">${p.nome}</option>`;
-            });
-            document.getElementById('dash-custo').innerText = custoTotal.toLocaleString() + " Kz";
-            document.getElementById('dash-alertas').innerText = alertas;
-            document.getElementById('dash-faturamento').innerText = vendas.reduce((a, v) => a + v.total, 0).toLocaleString() + " Kz";
+            if (idx !== "") {
+                if (produtos[idx].qtd >= qtd) {
+                    carrinho.push({ ...produtos[idx], qtdVenda: qtd, originalIdx: idx });
+                    renderCarrinho();
+                    selectEl.value = ""; qtdEl.value = "1";
+                } else { alert("❌ Stock insuficiente!"); }
+            }
         }
 
         function renderCarrinho() {
             const tb = document.getElementById('carrinho-venda');
-            tb.innerHTML = ""; let t = 0;
-            carrinho.forEach(item => {
-                const sub = item.preco * item.qtdVenda; t += sub;
-                tb.innerHTML += `<tr><td>${item.nome}</td><td>${item.qtdVenda}</td><td>${item.preco.toLocaleString()}</td><td>${sub.toLocaleString()} Kz</td></tr>`;
-            });
-            document.getElementById('total-fatura').innerText = "Total: " + t.toLocaleString() + " Kz";
-        }
+            if (!tb) return;
 
+            tb.innerHTML = "";
+            let totalAcumulado = 0;
+
+            carrinho.forEach((item, index) => {
+                const sub = item.preco * item.qtdVenda;
+                totalAcumulado += sub;
+
+                tb.innerHTML += `
+                    <tr>
+                        <td>${item.nome}</td>
+                        <td style="text-align: center; white-space: nowrap;">
+                            <button onclick="alterarQuantidadeNoCarrinho(${index}, -1)" style="background: #ffb74d; color: #111116; border: none; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px;">-</button>
+                            
+                            <b style="font-size: 15px; display: inline-block; min-width: 25px; text-align: center;">${item.qtdVenda}</b>
+                            
+                            <button onclick="alterarQuantidadeNoCarrinho(${index}, 1)" style="background: #2ecc71; color: white; border: none; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: 5px;">+</button>
+                        </td>
+                        <td>${item.preco.toLocaleString()} Kz</td>
+                        <td>${sub.toLocaleString()} Kz</td>
+                        <td style="text-align: center;">
+                            <button onclick="removerItemDoCarrinho(${index})" style="background: #ef4444; color: white; border: none; padding: 2px 8px; border-radius: 4px; cursor: pointer; font-weight: bold;">✖</button>
+                        </td>
+                    </tr>`;
+            });
+
+            document.getElementById('total-fatura').innerText = "Total: " + totalAcumulado.toLocaleString() + " Kz";
+        }
+        function alterarQuantidadeNoCarrinho(index, mudança) {
+            const item = carrinho[index];
+            const produtoOriginal = produtos[item.originalIdx];
+            const novaQuantidade = item.qtdVenda + mudança;
+
+            // 1. Se o operador clicar em (-) quando já só tem 1 unidade, não faz nada (para apagar de vez usa o botão ✖)
+            if (novaQuantidade < 1) {
+                return;
+            }
+
+            // 2. Se o operador tentar aumentar (+), verifica se ainda há stock físico disponível no armazém
+            if (mudança > 0 && novaQuantidade > produtoOriginal.qtd) {
+                alert(`❌ Não é possível adicionar mais. Stock máximo disponível para ${item.nome} é de ${produtoOriginal.qtd} unidades.`);
+                return;
+            }
+
+            // 3. Aplica a alteração e atualiza o ecrã instantaneamente
+            item.qtdVenda = novaQuantidade;
+            renderCarrinho();
+        }
         function finalizarFatura() {
-            if (carrinho.length === 0) return;
+            if (carrinho.length === 0) {
+                alert("Carrinho vazio!");
+                return;
+            }
+
             let totalV = 0;
             carrinho.forEach(item => {
-                produtos[item.originalIdx].qtd -= item.qtdVenda;
+                if (produtos[item.originalIdx]) {
+                    produtos[item.originalIdx].qtd -= item.qtdVenda;
+                }
                 totalV += (item.preco * item.qtdVenda);
             });
-            vendas.push({ total: totalV, data: new Date().toISOString() });
-            localStorage.setItem('erp_ang_v3', JSON.stringify(produtos));
-            localStorage.setItem('vendas_ang_v3', JSON.stringify(vendas));
-            carrinho = []; renderCarrinho(); atualizarUI(); alert("Venda Finalizada!");
+
+            const novaVenda = {
+                total: totalV,
+                data: new Date().toISOString(),
+                operador: (utilizadorLogado && utilizadorLogado.user) ? utilizadorLogado.user : "Operador",
+                caixa: (config && config.caixa) ? config.caixa : "Caixa Geral",
+                loja: (config && config.nome) ? config.nome : "Sentinela POS"
+            };
+
+            if (typeof vendas !== 'undefined' && Array.isArray(vendas)) {
+                vendas.push(novaVenda);
+            }
+
+            if (typeof guardarSeguro === 'function') {
+                guardarSeguro('erp_ang_v3', produtos);
+                guardarSeguro('vendas_ang_v3', vendas);
+
+                let pendentes = lerSeguro('vendas_pendentes_sync') || [];
+                pendentes.push(novaVenda);
+                guardarSeguro('vendas_pendentes_sync', pendentes);
+            }
+
+            // =========================================================================
+            // INJETA OS DADOS DA LOJA DE FORMA SEGURA NO TALÃO
+            // =========================================================================
+            const cabecalhoPrint = document.getElementById('cabecalho-fatura-print');
+            if (cabecalhoPrint) {
+                const nomeLoja = (config && config.nome) ? config.nome.toUpperCase() : "SENTINELA POS";
+                const nifLoja = (config && config.nif) ? config.nif : "---";
+                const endLoja = (config && config.end) ? config.end : "Angola";
+                const telLoja = (config && config.tel) ? config.tel : "---";
+                const caixaLoja = (config && config.caixa) ? config.caixa : "Caixa Geral";
+                const dataAtual = new Date().toLocaleString('pt-AO');
+                const operadorAtivo = (utilizadorLogado && utilizadorLogado.user) ? utilizadorLogado.user.toUpperCase() : "OPERADOR";
+
+                cabecalhoPrint.innerHTML = `
+                    <div style="text-align: center; margin-bottom: 15px; font-family: 'Courier New', Courier, monospace; color: #000;">
+                        <h2 style="margin: 0 0 5px 0; font-size: 18px; font-weight: bold; text-transform: uppercase;">${nomeLoja}</h2>
+                        <p style="margin: 2px 0; font-size: 12px;"><b>NIF:</b> ${nifLoja} | <b>Tel:</b> ${telLoja}</p>
+                        <p style="margin: 2px 0; font-size: 12px;">${endLoja}</p>
+                        <p style="margin: 5px 0;">------------------------------------------</p>
+                        <p style="margin: 2px 0; font-size: 12px; text-align: left;"><b>Data/Hora:</b> ${dataAtual}</p>
+                        <p style="margin: 2px 0; font-size: 12px; text-align: left;"><b>Operador:</b> ${operadorAtivo} | <b>Terminal:</b> ${caixaLoja}</p>
+                        <p style="margin: 5px 0;">------------------------------------------</p>
+                    </div>
+                `;
+            }
+
+            alert("🎉 Venda concluída com sucesso! Gerando talão...");
+            window.print();
+
+            // Reseta o estado pós-venda com segurança
+            carrinho = [];
+            if (cabecalhoPrint) cabecalhoPrint.innerHTML = "";
+
+            const totalFaturaEl = document.getElementById('total-fatura');
+            if (totalFaturaEl) totalFaturaEl.innerText = "Total: 0 Kz";
+
+            if (typeof renderCarrinho === 'function') renderCarrinho();
+            if (typeof atualizarUI === 'function') atualizarUI();
+            if (typeof sincronizarComNuvem === 'function') sincronizarComNuvem();
+        }
+
+        async function sincronizarComNuvem() {
+            if (!navigator.onLine || jaEstaSincronizando) return;
+            let pendentes = lerSeguro('vendas_pendentes_sync') || [];
+            if (pendentes.length === 0) return;
+            jaEstaSincronizando = true;
+            try {
+                for (let v of pendentes) { await dbExterno.collection("vendas").add(v); }
+                guardarSeguro('vendas_pendentes_sync', []);
+            } catch (e) { console.error(e); } finally { jaEstaSincronizando = false; }
+        }
+
+        function salvarProduto() {
+            const nomeEl = document.getElementById('p-nome'); const codEl = document.getElementById('p-cod');
+            const qtdEl = document.getElementById('p-qtd'); const precoEl = document.getElementById('p-venda');
+            const custoEl = document.getElementById('p-custo'); const minEl = document.getElementById('p-min');
+
+            const nome = nomeEl.value.trim(); const cod = codEl.value.trim();
+            const qtd = parseInt(qtdEl.value) || 0; const preco = parseFloat(precoEl.value) || 0;
+            const custo = parseFloat(custoEl.value) || 0; const min = parseInt(minEl.value) || 0;
+
+            if (!nome || !cod) return alert("Campos obrigatórios vazios!");
+
+            let idx = produtos.findIndex(p => p.cod === cod);
+            if (idx !== -1) {
+                produtos[idx].qtd += qtd; produtos[idx].nome = nome; produtos[idx].preco = preco;
+                produtos[idx].custo = custo; produtos[idx].min = min;
+                alert("🎉 Produto ATUALIZADO!");
+            } else {
+                produtos.push({ nome, cod, qtd, preco, custo, min });
+                alert("🎉 Novo produto REGISTADO!");
+            }
+            guardarSeguro('erp_ang_v3', produtos);
+            nomeEl.value = ""; codEl.value = ""; qtdEl.value = ""; precoEl.value = ""; custoEl.value = ""; minEl.value = "";
+            atualizarUI();
+        }
+
+        function atualizarUI() {
+            const listaE = document.getElementById('lista-estoque');
+            const selectV = document.getElementById('select-venda');
+            if (!listaE || !selectV) return;
+            listaE.innerHTML = ""; selectV.innerHTML = '<option value="">-- Selecione um Produto --</option>';
+
+            let custoTotal = 0; let alertas = 0;
+            const resumoA = document.getElementById('resumo-alerta');
+            if (resumoA) resumoA.innerHTML = "";
+
+            produtos.forEach((p, i) => {
+                custoTotal += (p.custo * p.qtd);
+                const baixo = p.qtd <= p.min && p.min > 0;
+                if (baixo && resumoA) {
+                    alertas++;
+                    resumoA.innerHTML += `<tr><td>${p.nome}</td><td>${p.qtd}</td><td>${p.min}</td></tr>`;
+                }
+                listaE.innerHTML += `<tr><td>${p.cod}</td><td>${p.nome}</td><td>${p.preco.toLocaleString()} Kz</td><td>${p.qtd}</td><td><button onclick="remover(${i})">✖</button></td></tr>`;
+                selectV.innerHTML += `<option value="${i}">${p.nome} (${p.qtd} disp.)</option>`;
+            });
+
+            if (document.getElementById('dash-custo')) document.getElementById('dash-custo').innerText = custoTotal.toLocaleString() + " Kz";
+            if (document.getElementById('dash-alertas')) document.getElementById('dash-alertas').innerText = alertas;
+            if (document.getElementById('dash-faturamento')) document.getElementById('dash-faturamento').innerText = vendas.reduce((a, v) => a + v.total, 0).toLocaleString() + " Kz";
+
+            // CONSTRUTOR DINÂMICO DO CAIXA DIÁRIO
+            if (utilizadorLogado) {
+                const listHist = document.getElementById('lista-hist');
+                const labelTotal = document.getElementById('total-mensal-label');
+
+                if (utilizadorLogado.cargo === "Vendedor") {
+                    document.getElementById('zona-admin-hist').classList.add('hidden');
+                    document.getElementById('zona-vendedor-caixa').classList.remove('hidden');
+                    document.getElementById('bloco-botao-fecho').classList.remove('hidden');
+
+                    const inicioDoDia = new Date();
+                    inicioDoDia.setHours(0, 0, 0, 0);
+
+                    const minhasVendasHoje = vendas.filter(v => v.operador === utilizadorLogado.user && new Date(v.data) >= inicioDoDia);
+
+                    if (listHist) {
+                        listHist.innerHTML = "";
+                        let somatorioVendedor = 0;
+                        minhasVendasHoje.forEach(v => {
+                            somatorioVendedor += v.total;
+                            listHist.innerHTML += `<tr><td>${new Date(v.data).toLocaleTimeString()}</td><td style="color:#ffb74d;">${v.operador.toUpperCase()}</td><td>${v.caixa}</td><td>${v.total.toLocaleString()} Kz</td></tr>`;
+                        });
+                        if (labelTotal) labelTotal.innerText = "O Teu Rendimento de Hoje: " + somatorioVendedor.toLocaleString() + " Kz";
+                    }
+                } else {
+                    document.getElementById('zona-admin-hist').classList.remove('hidden');
+                    document.getElementById('zona-vendedor-caixa').classList.add('hidden');
+                    document.getElementById('bloco-botao-fecho').classList.add('hidden');
+                }
+            }
+            renderizarListaUsuarios();
         }
 
         function filtrarRelatorio() {
             const m = parseInt(document.getElementById('filtro-mes').value);
             const a = parseInt(document.getElementById('filtro-ano').value);
-            let soma = 0; const list = document.getElementById('lista-hist');
-            list.innerHTML = "";
+            const list = document.getElementById('lista-hist');
+            if (!list) return; list.innerHTML = ""; let soma = 0;
+
             vendas.filter(v => {
-                const d = new Date(v.data);
-                return d.getMonth() === m && d.getFullYear() === a;
+                const d = new Date(v.data); return d.getMonth() === m && d.getFullYear() === a;
             }).forEach(v => {
                 soma += v.total;
-                list.innerHTML += `<tr><td>${new Date(v.data).toLocaleString()}</td><td>${v.total.toLocaleString()} Kz</td></tr>`;
+                list.innerHTML += `<tr><td>${new Date(v.data).toLocaleString()}</td><td style='color:#ffb74d;'>${v.operador}</td><td>${v.caixa}</td><td>${v.total.toLocaleString()} Kz</td></tr>`;
             });
             document.getElementById('total-mensal-label').innerText = "Total do Mês: " + soma.toLocaleString() + " Kz";
         }
 
-        // --- BACKUP ---
-        function exportarDados() {
-            const dados = { produtos, vendas, config };
-            const blob = new Blob([JSON.stringify(dados)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `backup_erp_angola_${new Date().toLocaleDateString()}.json`;
-            a.click();
-        }
-
-        function importarDados(e) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                const d = JSON.parse(event.target.result);
-                if (confirm("Deseja restaurar este backup?")) {
-                    localStorage.setItem('erp_ang_v3', JSON.stringify(d.produtos));
-                    localStorage.setItem('vendas_ang_v3', JSON.stringify(d.vendas));
-                    localStorage.setItem('conf_ang_v3', JSON.stringify(d.config));
-                    location.reload();
-                }
+        function salvarConfig() {
+            config = {
+                nome: document.getElementById('conf-nome').value,
+                nif: document.getElementById('conf-nif').value,
+                caixa: document.getElementById('conf-caixa').value,
+                end: document.getElementById('conf-end').value,
+                tel: document.getElementById('conf-tel').value
             };
-            reader.readAsText(e.target.files[0]);
+            guardarSeguro('conf_ang_v3', config); alert("Parâmetros salvos!"); aplicarConfig();
         }
 
-        function remover(i) { produtos.splice(i, 1); localStorage.setItem('erp_ang_v3', JSON.stringify(produtos)); atualizarUI(); }
-        function limparCampos() { ['p-nome', 'p-cod', 'p-qtd', 'p-venda', 'p-custo', 'p-min'].forEach(id => document.getElementById(id).value = ""); }
+        function aplicarConfig() {
+            if (!config) return;
+            if (document.getElementById('conf-nome')) document.getElementById('conf-nome').value = config.nome;
+            if (document.getElementById('conf-caixa')) document.getElementById('conf-caixa').value = config.caixa;
+        }
 
-        aplicarConfig();
-        atualizarUI();
+        function remover(i) { produtos.splice(i, 1); guardarSeguro('erp_ang_v3', produtos); atualizarUI(); }
+
+        function executarFechoDeCaixaNaTela() {
+            if (!utilizadorLogado) return;
+
+            const inicioDoDia = new Date();
+            inicioDoDia.setHours(0, 0, 0, 0);
+
+            const minhasVendasHoje = vendas.filter(v => v.operador === utilizadorLogado.user && new Date(v.data) >= inicioDoDia);
+            const totalFaturado = minhasVendasHoje.reduce((acc, v) => acc + v.total, 0);
+            const qtdVendas = minhasVendasHoje.length;
+            document.getElementById('sec-hist').setAttribute('data-print-time', new Date().toLocaleString('pt-AO'));
+            const confirmar = confirm(
+                "⚠️ ATENÇÃO: PROCEDIMENTO DE FECHO DE CAIXA\n\n" +
+                "Operador: " + utilizadorLogado.user.toUpperCase() + "\n" +
+                "Total de Atendimentos: " + qtdVendas + "\n" +
+                "Faturação Total a Entregar: " + totalFaturado.toLocaleString() + " Kz\n\n" +
+                "Confirmas o encerramento do teu turno de trabalho? A página será reiniciada."
+            );
+
+            if (confirmar) {
+                alert("🎉 Turno Encerrado com sucesso!\nO terminal vai voltar à tela de autenticação.");
+                location.reload();
+            }
+        } function removerItemDoCarrinho(index) {
+            if (index > -1 && index < carrinho.length) {
+                // Remove o produto selecionado do carrinho
+                carrinho.splice(index, 1);
+
+                // Atualiza o carrinho e o total no ecrã na hora
+                renderCarrinho();
+
+                if (carrinho.length === 0) {
+                    document.getElementById('total-fatura').innerText = "Total: 0 Kz";
+                }
+            }
+        }
+
+        window.addEventListener('online', sincronizarComNuvem);
+        setInterval(sincronizarComNuvem, 15000);
     </script>
+    <div id="zona-impressao-fatura" style="display: none; font-family: monospace; color: #000; padding: 10px;">
+        <h2 id="print-nome-loja" style="text-align: center; margin: 0 0 5px 0;">---</h2>
+        <p id="print-dados-loja" style="text-align: center; margin: 0; font-size: 12px;">---</p>
+        <p style="text-align: center; margin: 5px 0;">----------------------------------------</p>
+        <p style="margin: 0; font-size: 12px;"><b>Data:</b> <span id="print-data">---</span></p>
+        <p style="margin: 0; font-size: 12px;"><b>Operador:</b> <span id="print-operador">---</span></p>
+        <p style="text-align: center; margin: 5px 0;">----------------------------------------</p>
+
+        <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 1px dashed #000;">
+                    <th style="text-align: left; padding: 4px 0;">Item</th>
+                    <th style="text-align: center; padding: 4px 0;">Qtd</th>
+                    <th style="text-align: right; padding: 4px 0;">Total</th>
+                </tr>
+            </thead>
+            <tbody id="print-itens-carrinho"></tbody>
+        </table>
+
+        <p style="text-align: center; margin: 5px 0;">----------------------------------------</p>
+        <h3 style="text-align: right; margin: 10px 0 0 0; font-size: 16px;">TOTAL: <span id="print-total-venda">0
+                Kz</span></h3>
+        <p style="text-align: center; margin-top: 20px; font-size: 11px;">Obrigado pela preferência!</p>
+    </div>
+    <iframe id="iframe-impressao-fatura" style="display: none;"></iframe>
 </body>
 
 </html>
